@@ -785,6 +785,174 @@
       text-align: center;
       padding: 6px 0 2px;
     }
+
+    /* ==================== WORKOUT COMPLETION MOTIVATIONAL ANIMATIONS ==================== */
+    #celebration-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 2600;
+    }
+    .celeb-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2550;
+      background: rgba(18, 28, 22, 0.44);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      animation: celebBackdropIn 0.24s ease-out both;
+    }
+    .celeb-backdrop.hidden {
+      display: none !important;
+    }
+    .celeb-card {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 22px;
+      padding: 24px 20px 18px;
+      border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border));
+      box-shadow: 0 20px 50px rgba(15, 28, 21, 0.22);
+      text-align: center;
+      overflow: hidden;
+      animation: celebCardSpring 0.46s cubic-bezier(0.22, 1.18, 0.36, 1) both;
+    }
+    .celeb-emblem-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      margin: 2px auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .celeb-halo {
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--c2) 26%, transparent) 0%, transparent 72%);
+      animation: celebHaloPulse 1.9s ease-in-out infinite;
+    }
+    .celeb-check-path {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: celebCheckDraw 0.52s 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .celeb-ring-fg {
+      transition: stroke-dashoffset 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .celeb-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .celeb-stat-box {
+      background: var(--surface-alt);
+      border-radius: 13px;
+      padding: 10px 6px;
+    }
+    .celeb-stat-val {
+      font-family: var(--font-num);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.25;
+    }
+    .celeb-stat-lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .celeb-habit-bar-wrap {
+      margin-top: 12px;
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: left;
+    }
+    .celeb-shimmer-fill {
+      position: relative;
+      overflow: hidden;
+      transition: width 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .celeb-shimmer-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.38) 50%, transparent 100%);
+      transform: translateX(-100%);
+      animation: celebBarShimmer 1.4s 0.35s ease-out forwards;
+    }
+    .celeb-autoclose-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: transparent;
+    }
+    .celeb-autoclose-bar {
+      height: 100%;
+      width: 100%;
+      background: color-mix(in srgb, var(--c2) 65%, var(--accent));
+      transform-origin: left center;
+      animation: celebCountdownShrink 6.5s linear forwards;
+    }
+    /* Tactile Set & Exercise Micro-Animations */
+    .set-just-popped {
+      animation: setCompletePop 0.36s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+    .card-just-completed {
+      animation: exCardGlowSweep 0.75s ease-out;
+    }
+    @keyframes celebBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes celebCardSpring {
+      0% { opacity: 0; transform: translateY(22px) scale(0.9); }
+      70% { opacity: 1; transform: translateY(-3px) scale(1.015); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes celebHaloPulse {
+      0%, 100% { transform: scale(0.96); opacity: 0.7; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+    @keyframes celebCheckDraw {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes celebBarShimmer {
+      to { transform: translateX(100%); }
+    }
+    @keyframes celebCountdownShrink {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+    @keyframes setCompletePop {
+      0% { transform: scale(0.92); }
+      55% { transform: scale(1.07); }
+      100% { transform: scale(1); }
+    }
+    @keyframes exCardGlowSweep {
+      0% { box-shadow: 0 0 0 0 rgba(31, 122, 92, 0.38); }
+      50% { box-shadow: 0 0 0 6px rgba(31, 122, 92, 0.14); }
+      100% { box-shadow: 0 0 0 0 rgba(31, 122, 92, 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .celeb-card, .celeb-halo, .celeb-check-path, .set-just-popped, .card-just-completed {
+        animation: none !important;
+        stroke-dashoffset: 0 !important;
+      }
+    }
     @media (max-width: 760px) {
       .kb-grid { grid-template-columns: 1fr; gap: 10px; }
       #kb-search-input { max-width: 100% !important; width: 100%; }
@@ -1032,6 +1200,18 @@
         <div class="flex-row-wrap" style="flex-shrink:0;">
           <button type="button" id="btn-open-bio-editor" class="pill-btn pill-sm">輸入／修改身體參數</button>
           <button type="button" id="btn-global-privacy-toggle" class="pill-btn pill-sm active">已隱藏個人資料</button>
+        </div>
+      </div>
+
+      <!-- Motivational Celebration Animation Toggle & 1-Tap Preview -->
+      <div class="flex-between" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);gap:10px;">
+        <div style="flex:1 1 220px;min-width:0;">
+          <div style="font-size:var(--fs-sm);font-weight:700;">完成訓練視覺激勵動畫</div>
+          <p style="font-size:var(--fs-xs);color:var(--muted);margin-top:2px;">每次完成課堂或一鍵簽到後，播放達標彩帶動畫、進度環及習慣養成進度回饋。</p>
+        </div>
+        <div class="flex-row-wrap" style="flex-shrink:0;">
+          <button type="button" id="btn-preview-celebration" class="pill-btn pill-sm">預覽動畫效果</button>
+          <button type="button" id="btn-toggle-celebration" class="pill-btn pill-sm active">激勵動畫：開啟</button>
         </div>
       </div>
 
@@ -1992,6 +2172,59 @@
     </div>
   </div>
 
+  <!-- ==================== WORKOUT COMPLETION CELEBRATION OVERLAY ==================== -->
+  <canvas id="celebration-canvas" class="hidden" aria-hidden="true"></canvas>
+  <div id="workout-celebration-modal" class="celeb-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="celeb-title">
+    <div class="celeb-card">
+      <div id="celeb-badge-pill" class="bal-badge-ok" style="margin-bottom:8px;font-size:12px;padding:3px 12px;">今日訓練課堂完成</div>
+
+      <div class="celeb-emblem-wrap">
+        <div class="celeb-halo"></div>
+        <svg viewBox="0 0 96 96" width="92" height="92" aria-hidden="true">
+          <circle cx="48" cy="48" r="40" fill="none" stroke="var(--surface-alt)" stroke-width="7"></circle>
+          <circle id="celeb-ring-circle" class="celeb-ring-fg" cx="48" cy="48" r="40" fill="none" stroke="var(--c2)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 48 48)" stroke-dasharray="251.33" stroke-dashoffset="251.33"></circle>
+          <path id="celeb-check-svg" class="celeb-check-path" d="M32 49.5 L43.5 61 L65 37.5" fill="none" stroke="var(--accent)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </div>
+
+      <h3 id="celeb-title" style="font-size:1.22rem;font-weight:800;line-height:1.35;color:var(--text);">訓練計劃 A 完成！</h3>
+      <p id="celeb-encourage-msg" style="font-size:var(--fs-xs);color:var(--muted);line-height:1.58;margin-top:6px;">肌肉蛋白合成訊號已啟動並維持 36–48 小時，記得補水及攝取足夠蛋白質。</p>
+
+      <div class="celeb-stats-grid">
+        <div class="celeb-stat-box">
+          <div id="celeb-vol-val" class="celeb-stat-val">0 kg</div>
+          <div id="celeb-vol-lbl" class="celeb-stat-lbl">本課累積容量</div>
+        </div>
+        <div class="celeb-stat-box">
+          <div id="celeb-week-val" class="celeb-stat-val">1 / 2 課</div>
+          <div class="celeb-stat-lbl">本週達標進度</div>
+        </div>
+        <div class="celeb-stat-box">
+          <div id="celeb-streak-val" class="celeb-stat-val">1 星期</div>
+          <div class="celeb-stat-lbl">連續達標週數</div>
+        </div>
+      </div>
+
+      <div class="celeb-habit-bar-wrap">
+        <div class="flex-between" style="font-size:12px;margin-bottom:5px;">
+          <span style="font-weight:700;color:var(--text);">66 日自然習慣養成度</span>
+          <strong id="celeb-habit-pct" class="num-font" style="color:var(--c2);">0%</strong>
+        </div>
+        <div class="prog-track" style="height:8px;margin-top:0;">
+          <div id="celeb-habit-fill" class="prog-fill celeb-shimmer-fill" style="width:0%;background:var(--c2);"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;display:flex;gap:8px;justify-content:center;">
+        <button type="button" id="btn-close-celeb-modal" class="pill-btn active" style="width:100%;padding:10px 18px;font-size:var(--fs-sm);">好，收操唞吓！</button>
+      </div>
+
+      <div class="celeb-autoclose-track">
+        <div id="celeb-autoclose-bar" class="celeb-autoclose-bar"></div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast-container"></div>
 
   <script>
@@ -2674,6 +2907,7 @@
         hidePersonalInfo: true,
         profileCustomized: false,
         profileSavedAt: '',
+        celebrationAnim: true,
         _savedTs: 0
       };
 
@@ -2757,6 +2991,7 @@
           externalSync: Object.assign({}, DEFAULT_STATE.externalSync, parsed.externalSync || {}),
           kbBookmarks: Array.isArray(parsed.kbBookmarks) ? parsed.kbBookmarks : [],
           hidePersonalInfo: (typeof parsed.hidePersonalInfo === 'boolean') ? parsed.hidePersonalInfo : true,
+          celebrationAnim: (typeof parsed.celebrationAnim === 'boolean') ? parsed.celebrationAnim : true,
           profileCustomized: isCustom,
           profileSavedAt: parsed.profileSavedAt || (isCustom ? '已儲存' : ''),
           _savedTs: Number(parsed._savedTs) || 0
@@ -2935,6 +3170,314 @@
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
           .replace(/"/g, '&quot;');
+      }
+
+      // ==================== MOTIVATIONAL CELEBRATION ENGINE ====================
+      let celebRafId = null;
+      let celebCountRafId = null;
+      let celebAutoCloseTimer = null;
+      let celebBonusBurstTimer = null;
+      let lastPoppedSetKey = '';
+      let lastCompletedCardIdx = -1;
+
+      function playVictoryFanfare(isWeeklyGoalMet) {
+        if (timerMuted) return;
+        try {
+          if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.isActive)) {
+            navigator.vibrate(isWeeklyGoalMet ? [80, 45, 90, 45, 160] : [75, 45, 120]);
+          }
+        } catch (e) {}
+        try {
+          unlockAudioEngine();
+          if (!audioCtx) return;
+          const now = audioCtx.currentTime + 0.02;
+          const notes = isWeeklyGoalMet
+            ? [
+                { freq: 523.25, off: 0.00, dur: 0.16, vol: 0.28 },
+                { freq: 659.25, off: 0.11, dur: 0.18, vol: 0.30 },
+                { freq: 783.99, off: 0.22, dur: 0.20, vol: 0.32 },
+                { freq: 1046.50, off: 0.34, dur: 0.42, vol: 0.36 },
+                { freq: 1318.51, off: 0.46, dur: 0.48, vol: 0.26 }
+              ]
+            : [
+                { freq: 523.25, off: 0.00, dur: 0.15, vol: 0.26 },
+                { freq: 659.25, off: 0.11, dur: 0.17, vol: 0.28 },
+                { freq: 783.99, off: 0.22, dur: 0.22, vol: 0.30 },
+                { freq: 1046.50, off: 0.34, dur: 0.38, vol: 0.32 }
+              ];
+          notes.forEach(function (n) {
+            const st = now + n.off;
+            const ed = st + n.dur;
+            const osc = audioCtx.createOscillator();
+            const over = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            const gOver = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(n.freq, st);
+            over.type = 'sine';
+            over.frequency.setValueAtTime(n.freq * 2, st);
+            gOver.gain.setValueAtTime(0.15, st);
+            g.gain.setValueAtTime(0.0001, st);
+            g.gain.linearRampToValueAtTime(n.vol, st + 0.018);
+            g.gain.exponentialRampToValueAtTime(0.0008, ed);
+            osc.connect(g);
+            over.connect(gOver);
+            gOver.connect(g);
+            g.connect(audioCtx.destination);
+            osc.start(st);
+            over.start(st);
+            osc.stop(ed + 0.02);
+            over.stop(ed + 0.02);
+          });
+        } catch (e) {}
+      }
+
+      function stopCelebrationEffects() {
+        if (celebRafId) { cancelAnimationFrame(celebRafId); celebRafId = null; }
+        if (celebCountRafId) { cancelAnimationFrame(celebCountRafId); celebCountRafId = null; }
+        if (celebAutoCloseTimer) { clearTimeout(celebAutoCloseTimer); celebAutoCloseTimer = null; }
+        if (celebBonusBurstTimer) { clearTimeout(celebBonusBurstTimer); celebBonusBurstTimer = null; }
+        const cv = document.getElementById('celebration-canvas');
+        if (cv) {
+          const ctx = cv.getContext('2d');
+          if (ctx) ctx.clearRect(0, 0, cv.width, cv.height);
+          cv.classList.add('hidden');
+        }
+      }
+
+      function closeWorkoutCelebration() {
+        stopCelebrationEffects();
+        const modal = document.getElementById('workout-celebration-modal');
+        if (modal) modal.classList.add('hidden');
+      }
+
+      function launchConfettiCanvas(extraBurst) {
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) return;
+        const cv = document.getElementById('celebration-canvas');
+        if (!cv) return;
+        cv.classList.remove('hidden');
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const W = window.innerWidth || 360;
+        const H = window.innerHeight || 800;
+        cv.width = Math.floor(W * dpr);
+        cv.height = Math.floor(H * dpr);
+        const ctx = cv.getContext('2d');
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const t = getThemeColors();
+        const palette = [t.accent, t.c2, t.c1, t.c3, t.c4, '#E2B448'];
+        const particles = [];
+
+        function spawnCannon(origX, origY, angleBase, spread, count, speedMin, speedMax) {
+          for (let i = 0; i < count; i++) {
+            const ang = angleBase + (Math.random() - 0.5) * spread;
+            const spd = speedMin + Math.random() * (speedMax - speedMin);
+            const shapeRoll = Math.random();
+            particles.push({
+              x: origX + (Math.random() - 0.5) * 24,
+              y: origY + (Math.random() - 0.5) * 18,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd,
+              grav: 0.22 + Math.random() * 0.10,
+              drag: 0.982,
+              w: 6 + Math.random() * 6,
+              h: shapeRoll < 0.45 ? (11 + Math.random() * 8) : (6 + Math.random() * 5),
+              shape: shapeRoll < 0.45 ? 'ribbon' : (shapeRoll < 0.8 ? 'circle' : 'diamond'),
+              color: palette[i % palette.length],
+              rot: Math.random() * Math.PI * 2,
+              vRot: (Math.random() - 0.5) * 0.22,
+              tilt: Math.random() * Math.PI * 2,
+              vTilt: 0.09 + Math.random() * 0.12,
+              alpha: 1,
+              life: 0,
+              maxLife: 115 + Math.floor(Math.random() * 45)
+            });
+          }
+        }
+
+        // Dual side cannons + center crest burst
+        spawnCannon(W * 0.12, H * 0.76, -Math.PI * 0.37, 0.55, 34, 9.5, 16.5);
+        spawnCannon(W * 0.88, H * 0.76, -Math.PI * 0.63, 0.55, 34, 9.5, 16.5);
+        spawnCannon(W * 0.50, H * 0.36, -Math.PI * 0.50, Math.PI * 1.35, 28, 4.5, 10.5);
+
+        if (extraBurst) {
+          celebBonusBurstTimer = setTimeout(function () {
+            spawnCannon(W * 0.28, H * 0.42, -Math.PI * 0.45, Math.PI * 1.1, 26, 6, 12.5);
+            spawnCannon(W * 0.72, H * 0.42, -Math.PI * 0.55, Math.PI * 1.1, 26, 6, 12.5);
+          }, 360);
+        }
+
+        function tick() {
+          ctx.clearRect(0, 0, W, H);
+          let alive = 0;
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.life++;
+            if (p.life >= p.maxLife || p.y > H + 40) continue;
+            alive++;
+            p.vx *= p.drag;
+            p.vy = p.vy * p.drag + p.grav;
+            p.x += p.vx + Math.sin(p.life * 0.09 + i) * 0.35;
+            p.y += p.vy;
+            p.rot += p.vRot;
+            p.tilt += p.vTilt;
+            const fadeStart = p.maxLife * 0.72;
+            p.alpha = p.life > fadeStart ? Math.max(0, 1 - (p.life - fadeStart) / (p.maxLife - fadeStart)) : 1;
+
+            ctx.save();
+            ctx.globalAlpha = p.alpha;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            const scaleY = 0.35 + 0.65 * Math.abs(Math.cos(p.tilt));
+            ctx.scale(1, scaleY);
+            ctx.fillStyle = p.color;
+
+            if (p.shape === 'circle') {
+              ctx.beginPath();
+              ctx.arc(0, 0, p.w * 0.52, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (p.shape === 'diamond') {
+              ctx.beginPath();
+              ctx.moveTo(0, -p.h * 0.55);
+              ctx.lineTo(p.w * 0.55, 0);
+              ctx.lineTo(0, p.h * 0.55);
+              ctx.lineTo(-p.w * 0.55, 0);
+              ctx.closePath();
+              ctx.fill();
+            } else {
+              ctx.fillRect(-p.w * 0.5, -p.h * 0.5, p.w, p.h);
+            }
+            ctx.restore();
+          }
+          if (alive > 0) {
+            celebRafId = requestAnimationFrame(tick);
+          } else {
+            cv.classList.add('hidden');
+            celebRafId = null;
+          }
+        }
+        celebRafId = requestAnimationFrame(tick);
+      }
+
+      function triggerWorkoutCelebration(opts) {
+        if (state.celebrationAnim === false && !(opts && opts.forcePreview)) return;
+        stopCelebrationEffects();
+
+        const m = computeHabitMetrics();
+        const targetFreq = Math.max(2, Number((state.profile && state.profile.frequency) || 2));
+        const weekCount = (opts && typeof opts.weekCount === 'number') ? opts.weekCount : m.thisWeekCount;
+        const hitWeeklyGoal = weekCount >= targetFreq;
+        const overWeeklyGoal = weekCount > targetFreq;
+        const sessionTitle = (opts && opts.title) ? opts.title : '訓練計劃 A';
+        const volumeKg = Math.max(0, Math.round((opts && typeof opts.volumeKg === 'number') ? opts.volumeKg : 2450));
+        const setsTotal = (opts && typeof opts.setsCount === 'number') ? opts.setsCount : 0;
+        const isExpress = Boolean(opts && opts.isExpress);
+
+        const modal = document.getElementById('workout-celebration-modal');
+        if (!modal) return;
+
+        const badgeEl = document.getElementById('celeb-badge-pill');
+        const titleEl = document.getElementById('celeb-title');
+        const msgEl = document.getElementById('celeb-encourage-msg');
+        const volEl = document.getElementById('celeb-vol-val');
+        const volLblEl = document.getElementById('celeb-vol-lbl');
+        const weekEl = document.getElementById('celeb-week-val');
+        const streakEl = document.getElementById('celeb-streak-val');
+        const habitPctEl = document.getElementById('celeb-habit-pct');
+        const habitFillEl = document.getElementById('celeb-habit-fill');
+        const ringEl = document.getElementById('celeb-ring-circle');
+        const checkEl = document.getElementById('celeb-check-svg');
+        const autoBarEl = document.getElementById('celeb-autoclose-bar');
+
+        if (badgeEl) {
+          badgeEl.textContent = overWeeklyGoal
+            ? '超額完成本週目標'
+            : (hitWeeklyGoal ? '本週運動目標達成' : '今日訓練課堂完成');
+        }
+        if (titleEl) {
+          titleEl.textContent = sessionTitle + ' 完成！';
+        }
+        if (msgEl) {
+          if (isExpress) {
+            msgEl.textContent = '20 分鐘快閃課達標！運動科學實證維持原有強度做 1–2 組，已足夠鎖實肌力與代謝唔退步。';
+          } else if (overWeeklyGoal) {
+            msgEl.textContent = '今個星期已累積 ' + weekCount + ' 課超額達標！規律運動正穩步轉化為自然習慣，記得做好課後拉筋同睡眠恢復。';
+          } else if (hitWeeklyGoal) {
+            msgEl.textContent = '掂晒！今個星期已做夠 ' + weekCount + ' 課達標，全身肌群獲雙倍合成訊號，今晚瞓個好覺讓肌肉修復生長！';
+          } else {
+            msgEl.textContent = '好開始！肌肉蛋白合成與控糖增敏效應已啟動並維持 36–48 小時，今個星期再完成 ' + Math.max(1, targetFreq - weekCount) + ' 課即達標。';
+          }
+        }
+
+        if (volLblEl) {
+          volLblEl.textContent = setsTotal > 0 ? ('完成 ' + setsTotal + ' 組容量') : '本課總容量';
+        }
+        if (weekEl) weekEl.textContent = weekCount + ' / ' + targetFreq + ' 課';
+        if (streakEl) streakEl.textContent = Math.max(1, m.streak || (hitWeeklyGoal ? 1 : 0)) + ' 星期';
+
+        // Reset animated SVG ring, checkmark & countdown bar before opening
+        const CIRC = 251.33;
+        if (ringEl) {
+          ringEl.style.transition = 'none';
+          ringEl.style.strokeDashoffset = String(CIRC);
+          ringEl.style.stroke = hitWeeklyGoal ? 'var(--c2)' : 'var(--accent)';
+        }
+        if (checkEl) {
+          checkEl.style.animation = 'none';
+          void checkEl.offsetWidth;
+          checkEl.style.animation = '';
+        }
+        if (autoBarEl) {
+          autoBarEl.style.animation = 'none';
+          void autoBarEl.offsetWidth;
+          autoBarEl.style.animation = '';
+        }
+        if (habitFillEl) {
+          habitFillEl.style.transition = 'none';
+          habitFillEl.style.width = '0%';
+        }
+
+        modal.classList.remove('hidden');
+        playVictoryFanfare(hitWeeklyGoal);
+        launchConfettiCanvas(hitWeeklyGoal);
+
+        // Animate ring sweep, habit bar glide, and smooth tonnage count-up
+        const targetRatio = Math.min(1, Math.max(0.18, weekCount / targetFreq));
+        const targetPct = Math.max(5, m.autoPct || 5);
+
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            if (ringEl) {
+              ringEl.style.transition = 'stroke-dashoffset 0.95s cubic-bezier(0.22, 1, 0.36, 1)';
+              ringEl.style.strokeDashoffset = String(Math.round(CIRC * (1 - targetRatio) * 100) / 100);
+            }
+            if (habitFillEl) {
+              habitFillEl.style.transition = 'width 0.95s cubic-bezier(0.22, 1, 0.36, 1)';
+              habitFillEl.style.width = targetPct + '%';
+            }
+          });
+        });
+
+        const startTs = performance.now();
+        const durMs = 820;
+        function stepNumbers(nowTs) {
+          const tNorm = Math.min(1, (nowTs - startTs) / durMs);
+          const eased = 1 - Math.pow(1 - tNorm, 3);
+          if (volEl) volEl.textContent = Math.round(volumeKg * eased).toLocaleString('en-US') + ' kg';
+          if (habitPctEl) habitPctEl.textContent = Math.round(targetPct * eased) + '%';
+          if (tNorm < 1) {
+            celebCountRafId = requestAnimationFrame(stepNumbers);
+          } else {
+            celebCountRafId = null;
+          }
+        }
+        celebCountRafId = requestAnimationFrame(stepNumbers);
+
+        celebAutoCloseTimer = setTimeout(function () {
+          closeWorkoutCelebration();
+        }, 6500);
       }
 
       function showToast(message, allowUndo) {
@@ -4855,10 +5398,20 @@
         refreshAllActive();
 
         const m = computeHabitMetrics();
+        const cleanTitle = tpl.title.split('（')[0];
+        let totalSetsQuick = 0;
+        completedExercises.forEach(function (ce) { totalSetsQuick += (ce.sets ? ce.sets.length : 0); });
+        triggerWorkoutCelebration({
+          title: cleanTitle,
+          volumeKg: Math.round(totalVol),
+          setsCount: totalSetsQuick,
+          weekCount: m.thisWeekCount,
+          isExpress: Boolean(tpl.isExpress || templateId === 'EXPRESS')
+        });
         if (m.thisWeekCount >= 2) {
           showToast('簽到成功！今個星期已經做夠 ' + m.thisWeekCount + ' 課達標，好好唞吓！');
         } else {
-          showToast('已簽到「' + tpl.title.split('（')[0] + '」！今個星期完成 1/2 課');
+          showToast('已簽到「' + cleanTitle + '」！今個星期完成 1/2 課');
         }
       }
 
@@ -5270,10 +5823,12 @@
           sessionTonnage += doneCount * effW * (Number(ex.reps) || 0);
 
           const card = document.createElement('div');
-          card.className = 'ex-quick-card stack-md' + (allDone ? ' ex-all-done' : '');
+          const sweepCls = (allDone && lastCompletedCardIdx === exIdx) ? ' card-just-completed' : '';
+          card.className = 'ex-quick-card stack-md' + (allDone ? ' ex-all-done' : '') + sweepCls;
 
           const setPillsHtml = ex.setsDone.map(function (isDone, sIdx) {
-            return '<button type="button" data-tap-set="' + exIdx + ':' + sIdx + '" class="pill-btn ' + (isDone ? 'pill-btn-good' : '') + '">' +
+            const popCls = (isDone && lastPoppedSetKey === (exIdx + ':' + sIdx)) ? ' set-just-popped' : '';
+            return '<button type="button" data-tap-set="' + exIdx + ':' + sIdx + '" class="pill-btn ' + (isDone ? 'pill-btn-good' : '') + popCls + '">' +
               '第 ' + (sIdx + 1) + ' 組' + (isDone ? ' 已做' : '') +
             '</button>';
           }).join('');
@@ -5421,11 +5976,18 @@
         container.querySelectorAll('[data-tap-set]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             pushUndo('組數狀態');
-            const p = btn.getAttribute('data-tap-set').split(':').map(Number);
+            const keyStr = btn.getAttribute('data-tap-set');
+            const p = keyStr.split(':').map(Number);
             const ex = state.activeExercises[p[0]];
+            const wasAll = ex.setsDone.every(Boolean);
             ex.setsDone[p[1]] = !ex.setsDone[p[1]];
+            const nowAll = ex.setsDone.every(Boolean);
+            lastPoppedSetKey = ex.setsDone[p[1]] ? keyStr : '';
+            lastCompletedCardIdx = (!wasAll && nowAll) ? p[0] : -1;
             saveState();
             renderLoggerTab();
+            lastPoppedSetKey = '';
+            lastCompletedCardIdx = -1;
             if (ex.setsDone[p[1]] && state.autoStartTimer) startRestTimer(timerTotalSec);
           });
         });
@@ -5437,8 +5999,10 @@
             const ex = state.activeExercises[idx];
             const currentlyAll = ex.setsDone.every(Boolean);
             ex.setsDone = ex.setsDone.map(function () { return !currentlyAll; });
+            lastCompletedCardIdx = !currentlyAll ? idx : -1;
             saveState();
             renderLoggerTab();
+            lastCompletedCardIdx = -1;
           });
         });
 
@@ -7185,6 +7749,12 @@
           privGlobalBtnNow.classList.toggle('active', hidePrivNow);
           privGlobalBtnNow.textContent = hidePrivNow ? '已隱藏個人資料' : '顯示個人資料中';
         }
+        const celebTogBtnNow = document.getElementById('btn-toggle-celebration');
+        if (celebTogBtnNow) {
+          const cOn = state.celebrationAnim !== false;
+          celebTogBtnNow.classList.toggle('active', cOn);
+          celebTogBtnNow.textContent = cOn ? '激勵動畫：開啟' : '激勵動畫：關閉';
+        }
         applyStudioTheme();
         if (state.activeTab === 'dashboard') renderDashboard();
         if (state.activeTab === 'plan') renderPlanTab();
@@ -7527,7 +8097,7 @@
           const cloneDoc = document.documentElement.cloneNode(true);
           // Hide transient drawers/modals/toasts in exported static file so initial load is spotless
           const htb = cloneDoc.querySelector('#headerToolsBar'); if (htb) htb.classList.remove('mob-open');
-          ['themeDrawer', 'machine-modal', 'backup-modal', 'sync-modal'].forEach(function (id) {
+          ['themeDrawer', 'machine-modal', 'backup-modal', 'sync-modal', 'workout-celebration-modal', 'celebration-canvas'].forEach(function (id) {
             const el = cloneDoc.querySelector('#' + id);
             if (el) el.classList.add('hidden');
           });
@@ -8109,14 +8679,24 @@
           saveState();
 
           const metrics = computeHabitMetrics();
+          let finishSetsCount = 0;
+          completedExercises.forEach(function (ce) { finishSetsCount += (ce.sets ? ce.sets.length : 0); });
+          renderLoggerTab();
+          renderDashboard();
+
+          triggerWorkoutCelebration({
+            title: tplObj.title.split('（')[0],
+            volumeKg: Math.round(totalVol),
+            setsCount: finishSetsCount,
+            weekCount: metrics.thisWeekCount,
+            isExpress: Boolean(tplObj.isExpress)
+          });
+
           if (metrics.thisWeekCount >= 2) {
             showToast('掂晒！今個星期做夠 ' + metrics.thisWeekCount + ' 課達標！');
           } else {
             showToast('已儲存今日紀錄，下次預設為「訓練計劃 ' + nextTpl + '」');
           }
-
-          renderLoggerTab();
-          renderDashboard();
         });
 
         // Rest Timer
@@ -8261,6 +8841,47 @@
         if (bioPrivBtn) {
           bioPrivBtn.addEventListener('click', togglePersonalPrivacyMode);
         }
+        const closeCelebBtn = document.getElementById('btn-close-celeb-modal');
+        const celebModalEl = document.getElementById('workout-celebration-modal');
+        if (closeCelebBtn) closeCelebBtn.addEventListener('click', closeWorkoutCelebration);
+        if (celebModalEl) {
+          celebModalEl.addEventListener('click', function (e) {
+            if (e.target === celebModalEl) closeWorkoutCelebration();
+          });
+        }
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && celebModalEl && !celebModalEl.classList.contains('hidden')) {
+            closeWorkoutCelebration();
+          }
+        });
+        const togCelebBtn = document.getElementById('btn-toggle-celebration');
+        if (togCelebBtn) {
+          togCelebBtn.addEventListener('click', function () {
+            state.celebrationAnim = !(state.celebrationAnim !== false);
+            saveState();
+            refreshAllActive();
+            showToast(state.celebrationAnim ? '已開啟完成訓練視覺激勵動畫' : '已關閉完成訓練動畫', false);
+          });
+        }
+        const prevCelebBtn = document.getElementById('btn-preview-celebration');
+        if (prevCelebBtn) {
+          prevCelebBtn.addEventListener('click', function () {
+            document.getElementById('themeDrawer').classList.add('hidden');
+            const htb = document.getElementById('headerToolsBar');
+            if (htb) htb.classList.remove('mob-open');
+            const mNow = computeHabitMetrics();
+            const tFreq = Math.max(2, Number((state.profile && state.profile.frequency) || 2));
+            triggerWorkoutCelebration({
+              title: '訓練計劃 A',
+              volumeKg: 2850,
+              setsCount: 14,
+              weekCount: Math.max(tFreq, mNow.thisWeekCount || tFreq),
+              isExpress: false,
+              forcePreview: true
+            });
+          });
+        }
+
         const revSyncWBtn = document.getElementById('btn-reveal-sync-weight');
         if (revSyncWBtn) {
           revSyncWBtn.addEventListener('click', function () {
@@ -8469,6 +9090,15 @@
           saveState();
           syncModal.classList.add('hidden');
           refreshAllActive();
+          if (res.workoutMins !== null) {
+            triggerWorkoutCelebration({
+              title: 'YAZIO / Huawei 運動（' + res.workoutMins + ' 分鐘）',
+              volumeKg: res.workoutMins * 65,
+              setsCount: 0,
+              weekCount: computeHabitMetrics().thisWeekCount,
+              isExpress: res.workoutMins <= 25
+            });
+          }
           showToast('已更新：' + parts.join(' · '));
           return true;
         }
@@ -8705,6 +9335,13 @@
           saveState();
           syncModal.classList.add('hidden');
           refreshAllActive();
+          triggerWorkoutCelebration({
+            title: 'Huawei Health 運動課堂',
+            volumeKg: 2400,
+            setsCount: 0,
+            weekCount: computeHabitMetrics().thisWeekCount,
+            isExpress: false
+          });
           showToast('已將 Huawei Health 運動課堂計入本週進度');
         });
 
