@@ -1023,13 +1023,16 @@
         </div>
       </div>
 
-      <!-- Global Personal Data Privacy Guard -->
+      <!-- Global Personal Data Privacy Guard & Quick Bio Parameter Entry -->
       <div class="flex-between" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);gap:10px;">
-        <div>
-          <div style="font-size:var(--fs-sm);font-weight:700;">私隱保護（隱藏個人身體資料）</div>
-          <p style="font-size:var(--fs-xs);color:var(--muted);margin-top:2px;">預設開啟：在知識庫及各頁面隱藏性別、年齡、身高、體重及 BMI 顯示，背景負重與營養計算照常運作。</p>
+        <div style="flex:1 1 220px;min-width:0;">
+          <div style="font-size:var(--fs-sm);font-weight:700;">私隱保護與個人身體參數儲存</div>
+          <p id="drawer-storage-status" style="font-size:var(--fs-xs);color:var(--muted);margin-top:2px;">預設隱藏性別、年齡、身高及體重顯示；所有輸入會自動雙重儲存於本機裝置（不會上載公開伺服器）。</p>
         </div>
-        <button type="button" id="btn-global-privacy-toggle" class="pill-btn pill-sm active" style="flex-shrink:0;">已隱藏個人資料</button>
+        <div class="flex-row-wrap" style="flex-shrink:0;">
+          <button type="button" id="btn-open-bio-editor" class="pill-btn pill-sm">輸入／修改身體參數</button>
+          <button type="button" id="btn-global-privacy-toggle" class="pill-btn pill-sm active">已隱藏個人資料</button>
+        </div>
       </div>
 
       <!-- App Icon & Home-Screen Customizer for GitHub Pages Deployment -->
@@ -1475,17 +1478,26 @@
                 </div>
                 <div>
                   <label for="prof-weight" class="field-label">體重 (kg)</label>
-                  <input id="prof-weight" type="number" min="35" max="180" step="0.5" value="72" class="clean-input num-font" />
+                  <input id="prof-weight" type="number" inputmode="decimal" min="35" max="180" step="0.5" value="72" class="clean-input num-font" />
                 </div>
                 <div>
                   <label for="prof-height" class="field-label">身高 (cm)</label>
-                  <input id="prof-height" type="number" min="130" max="220" value="173" class="clean-input num-font" />
+                  <input id="prof-height" type="number" inputmode="numeric" min="120" max="230" step="1" value="173" class="clean-input num-font" />
                 </div>
                 <div>
                   <label for="prof-age" class="field-label">年齡</label>
-                  <input id="prof-age" type="number" min="18" max="80" value="35" class="clean-input num-font" />
+                  <input id="prof-age" type="number" inputmode="numeric" min="18" max="95" step="1" value="35" class="clean-input num-font" />
                 </div>
               </div>
+
+              <div class="flex-between" style="gap:8px;padding-top:2px;">
+                <span id="bio-storage-status-line" style="font-size:var(--fs-xs);color:var(--c2);font-weight:600;">輸入後會即時自動儲存，亦可撳右側按鈕確認並隱藏數值。</span>
+                <div class="flex-row-wrap">
+                  <button type="button" id="btn-save-bio-keep" class="pill-btn pill-sm">儲存參數</button>
+                  <button type="button" id="btn-save-bio-and-hide" class="pill-btn pill-sm active">儲存並隱藏數值</button>
+                </div>
+              </div>
+
               <div id="biometric-impact-box" class="note-box" style="background:var(--surface);"></div>
             </div>
 
@@ -2057,20 +2069,45 @@
         });
       }
 
+      function applyParsedThemeObj(parsed) {
+        if (!parsed || typeof parsed !== 'object') return false;
+        let changed = false;
+        if (parsed.paletteId && PALETTE_PRESETS[parsed.paletteId] && uiTheme.paletteId !== parsed.paletteId) {
+          uiTheme.paletteId = parsed.paletteId; changed = true;
+        }
+        if (parsed.cardMode && uiTheme.cardMode !== parsed.cardMode) {
+          uiTheme.cardMode = parsed.cardMode; changed = true;
+        }
+        if (parsed.basePx && uiTheme.basePx !== clampFs(parsed.basePx)) {
+          uiTheme.basePx = clampFs(parsed.basePx); changed = true;
+        }
+        return changed;
+      }
+
       function loadSavedTheme() {
         try {
           const raw = localStorage.getItem(THEME_STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed.paletteId && PALETTE_PRESETS[parsed.paletteId]) uiTheme.paletteId = parsed.paletteId;
-            if (parsed.cardMode) uiTheme.cardMode = parsed.cardMode;
-            if (parsed.basePx) uiTheme.basePx = clampFs(parsed.basePx);
-          }
+          if (raw) applyParsedThemeObj(JSON.parse(raw));
         } catch (e) {}
+        (async function () {
+          try {
+            if (window.pageVault) {
+              if (window.pageVault.ready) await window.pageVault.ready;
+              const v = await window.pageVault.load('fitpulse.theme');
+              const obj = typeof v === 'string' ? JSON.parse(v) : v;
+              if (applyParsedThemeObj(obj)) applyStudioTheme();
+            }
+          } catch (e) {}
+        })();
       }
 
       function saveTheme() {
         try { localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(uiTheme)); } catch (e) {}
+        try {
+          if (window.pageVault && typeof window.pageVault.save === 'function') {
+            window.pageVault.save('fitpulse.theme', uiTheme);
+          }
+        } catch (e) {}
       }
 
       function applyStudioTheme() {
@@ -2634,8 +2671,15 @@
         kbShowAll: false,
         kbExpandAll: false,
         kbBookmarks: [],
-        hidePersonalInfo: true
+        hidePersonalInfo: true,
+        profileCustomized: false,
+        profileSavedAt: '',
+        _savedTs: 0
       };
+
+      const IDB_NAME = 'fitpulse_hk_vault_v1';
+      const IDB_STORE = 'kv';
+      let storageDiag = { localOk: false, idbOk: false, vaultOk: false };
 
       let state = loadState();
       let undoStack = [];
@@ -2688,25 +2732,201 @@
       let audioUnlocked = false;
       let fallbackWavUrl = null;
 
+      function mergeParsedState(parsed) {
+        if (!parsed || typeof parsed !== 'object') return null;
+        const pIn = parsed.profile || {};
+        const mergedProfile = Object.assign({}, DEFAULT_STATE.profile, pIn, {
+          sex: (pIn.sex === 'female' || pIn.sex === 'male') ? pIn.sex : DEFAULT_STATE.profile.sex,
+          age: (Number(pIn.age) >= 15 && Number(pIn.age) <= 100) ? Math.round(Number(pIn.age)) : DEFAULT_STATE.profile.age,
+          heightCm: (Number(pIn.heightCm) >= 110 && Number(pIn.heightCm) <= 240) ? Math.round(Number(pIn.heightCm)) : DEFAULT_STATE.profile.heightCm,
+          weightKg: (Number(pIn.weightKg) >= 30 && Number(pIn.weightKg) <= 220) ? (Math.round(Number(pIn.weightKg) * 10) / 10) : DEFAULT_STATE.profile.weightKg,
+          noDumbbell: (typeof pIn.noDumbbell === 'boolean') ? pIn.noDumbbell : true,
+          splitType: pIn.splitType ? pIn.splitType : 'full_body',
+          cardioMode: pIn.cardioMode ? pIn.cardioMode : 'post_zone2'
+        });
+        const isCustom = Boolean(
+          parsed.profileCustomized ||
+          mergedProfile.age !== 35 ||
+          mergedProfile.heightCm !== 173 ||
+          mergedProfile.weightKg !== 72 ||
+          mergedProfile.sex !== 'male'
+        );
+        return Object.assign({}, DEFAULT_STATE, parsed, {
+          profile: mergedProfile,
+          habit: Object.assign({}, DEFAULT_STATE.habit, parsed.habit || {}),
+          externalSync: Object.assign({}, DEFAULT_STATE.externalSync, parsed.externalSync || {}),
+          kbBookmarks: Array.isArray(parsed.kbBookmarks) ? parsed.kbBookmarks : [],
+          hidePersonalInfo: (typeof parsed.hidePersonalInfo === 'boolean') ? parsed.hidePersonalInfo : true,
+          profileCustomized: isCustom,
+          profileSavedAt: parsed.profileSavedAt || (isCustom ? '已儲存' : ''),
+          _savedTs: Number(parsed._savedTs) || 0
+        });
+      }
+
+      function idbPutState(obj) {
+        try {
+          if (!window.indexedDB) return;
+          const req = window.indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = function (ev) {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = function (ev) {
+            try {
+              const db = ev.target.result;
+              const tx = db.transaction(IDB_STORE, 'readwrite');
+              tx.objectStore(IDB_STORE).put(JSON.stringify(obj), STORAGE_KEY);
+              tx.oncomplete = function () {
+                storageDiag.idbOk = true;
+                updateStorageDiagUI();
+                db.close();
+              };
+            } catch (e2) {}
+          };
+        } catch (e) {}
+      }
+
+      function idbGetState(cb) {
+        try {
+          if (!window.indexedDB) { cb(null); return; }
+          const req = window.indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = function (ev) {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+          };
+          req.onsuccess = function (ev) {
+            try {
+              const db = ev.target.result;
+              storageDiag.idbOk = true;
+              const tx = db.transaction(IDB_STORE, 'readonly');
+              const gReq = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+              gReq.onsuccess = function () {
+                let out = null;
+                try {
+                  if (gReq.result) out = typeof gReq.result === 'string' ? JSON.parse(gReq.result) : gReq.result;
+                } catch (e3) {}
+                db.close();
+                cb(out);
+              };
+              gReq.onerror = function () { db.close(); cb(null); };
+            } catch (e2) { cb(null); }
+          };
+          req.onerror = function () { cb(null); };
+        } catch (e) { cb(null); }
+      }
+
+      function formatNowHHMM() {
+        const d = new Date();
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      function updateStorageDiagUI() {
+        const engines = [];
+        if (storageDiag.vaultOk) engines.push('預覽儲存庫');
+        if (storageDiag.localOk) engines.push('本機 localStorage');
+        if (storageDiag.idbOk) engines.push('IndexedDB 備援');
+        const engineStr = engines.length > 0 ? ('已啟用 ' + engines.join(' + ')) : '本機記憶體暫存（請檢查瀏覽器無痕模式限制）';
+
+        const lineEl = document.getElementById('bio-storage-status-line');
+        if (lineEl) {
+          if (state.profileCustomized) {
+            lineEl.textContent = '已自動儲存自訂身體參數' + (state.profileSavedAt ? ('（' + state.profileSavedAt + '）') : '') + ' · ' + engineStr;
+            lineEl.style.color = 'var(--c2)';
+          } else {
+            lineEl.textContent = '輸入數值後會即時儲存 · ' + engineStr;
+            lineEl.style.color = 'var(--muted)';
+          }
+        }
+        const drawerEl = document.getElementById('drawer-storage-status');
+        if (drawerEl) {
+          drawerEl.textContent = (state.profileCustomized ? ('已記錄自訂身體參數' + (state.profileSavedAt ? '（' + state.profileSavedAt + '）' : '') + '｜') : '') + '儲存狀態：' + engineStr + '（不同瀏覽器或加至主畫面桌面 App 各自獨立儲存，可用頂部「備份」跨裝置轉移）。';
+        }
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
+          storageDiag.localOk = true;
           if (raw) {
-            const parsed = JSON.parse(raw);
-            return Object.assign({}, DEFAULT_STATE, parsed, {
-              profile: Object.assign({}, DEFAULT_STATE.profile, parsed.profile || {}, { noDumbbell: (parsed.profile && typeof parsed.profile.noDumbbell === 'boolean') ? parsed.profile.noDumbbell : true, splitType: (parsed.profile && parsed.profile.splitType) ? parsed.profile.splitType : 'full_body', cardioMode: (parsed.profile && parsed.profile.cardioMode) ? parsed.profile.cardioMode : 'post_zone2' }),
-              habit: Object.assign({}, DEFAULT_STATE.habit, parsed.habit || {}),
-              externalSync: Object.assign({}, DEFAULT_STATE.externalSync, parsed.externalSync || {}),
-              kbBookmarks: Array.isArray(parsed.kbBookmarks) ? parsed.kbBookmarks : [],
-              hidePersonalInfo: (typeof parsed.hidePersonalInfo === 'boolean') ? parsed.hidePersonalInfo : true
-            });
+            const merged = mergeParsedState(JSON.parse(raw));
+            if (merged) return merged;
           }
-        } catch (e) {}
+        } catch (e) {
+          storageDiag.localOk = false;
+        }
         return JSON.parse(JSON.stringify(DEFAULT_STATE));
       }
 
       function saveState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        state._savedTs = Date.now();
+        const jsonStr = JSON.stringify(state);
+        try {
+          localStorage.setItem(STORAGE_KEY, jsonStr);
+          storageDiag.localOk = true;
+        } catch (e) {
+          storageDiag.localOk = false;
+        }
+        try {
+          if (window.pageVault && typeof window.pageVault.save === 'function') {
+            window.pageVault.save('fitpulse.state', state);
+            storageDiag.vaultOk = true;
+          }
+        } catch (e) {}
+        idbPutState(state);
+        updateStorageDiagUI();
+      }
+
+      function adoptCandidateStateIfNewer(rawCandidate) {
+        try {
+          const obj = typeof rawCandidate === 'string' ? JSON.parse(rawCandidate) : rawCandidate;
+          const cand = mergeParsedState(obj);
+          if (!cand) return;
+          const curTs = Number(state._savedTs) || 0;
+          const candTs = Number(cand._savedTs) || 0;
+          const shouldAdopt =
+            (candTs > curTs) ||
+            (curTs === 0 && (cand.profileCustomized || (cand.logs && cand.logs.length > 0) || (cand.kbBookmarks && cand.kbBookmarks.length > 0)));
+          if (shouldAdopt) {
+            state = cand;
+            normalizeActiveExercises();
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); storageDiag.localOk = true; } catch (e) {}
+            idbPutState(state);
+            updateUndoButtonUI();
+            refreshAllActive();
+          }
+        } catch (e) {}
+      }
+
+      function hydratePersistentStorageAsync() {
+        // 1. Hydrate from Canvas window.pageVault bridge if running inside Gemini preview
+        try {
+          if (window.pageVault) {
+            storageDiag.vaultOk = true;
+            if (typeof window.pageVault.onRestore === 'function') {
+              window.pageVault.onRestore(function (restored) {
+                if (restored && restored['fitpulse.state']) {
+                  adoptCandidateStateIfNewer(restored['fitpulse.state']);
+                } else if (restored) {
+                  adoptCandidateStateIfNewer(restored);
+                }
+              });
+            }
+            (async function () {
+              try {
+                if (window.pageVault.ready) await window.pageVault.ready;
+                const vaultData = await window.pageVault.load('fitpulse.state');
+                if (vaultData) adoptCandidateStateIfNewer(vaultData);
+              } catch (err) {}
+              updateStorageDiagUI();
+            })();
+          }
+        } catch (e) {}
+
+        // 2. Hydrate from IndexedDB mirror (protects iOS/Android PWA & Safari against localStorage eviction)
+        idbGetState(function (idbData) {
+          if (idbData) adoptCandidateStateIfNewer(idbData);
+          updateStorageDiagUI();
+        });
       }
 
       function escapeHtml(str) {
@@ -5325,13 +5545,18 @@
       // ==================== RENDER PLAN TAB ====================
       function renderPlanTab() {
         const p = state.profile;
-        document.getElementById('prof-sex').value = p.sex;
-        document.getElementById('prof-age').value = p.age;
-        document.getElementById('prof-height').value = p.heightCm;
-        document.getElementById('prof-weight').value = p.weightKg;
-        document.getElementById('prof-goal').value = p.goal;
-        document.getElementById('prof-venue').value = p.venue;
-        document.getElementById('prof-freq').value = String(p.frequency);
+        const activeEl = document.activeElement;
+        const setValIfNotFocused = function (id, val) {
+          const el = document.getElementById(id);
+          if (el && el !== activeEl) el.value = val;
+        };
+        setValIfNotFocused('prof-sex', p.sex);
+        setValIfNotFocused('prof-age', p.age);
+        setValIfNotFocused('prof-height', p.heightCm);
+        setValIfNotFocused('prof-weight', p.weightKg);
+        setValIfNotFocused('prof-goal', p.goal);
+        setValIfNotFocused('prof-venue', p.venue);
+        setValIfNotFocused('prof-freq', String(p.frequency));
         document.getElementById('prof-duration').value = p.durationMode;
 
         const curSplit = p.splitType || 'full_body';
@@ -5388,18 +5613,27 @@
         if (bioFieldsWrap) bioFieldsWrap.classList.toggle('hidden', hidePriv);
         const bioToggleBtn = document.getElementById('btn-toggle-bio-privacy');
         if (bioToggleBtn) bioToggleBtn.textContent = hidePriv ? '顯示以修改參數' : '隱藏個人資料';
+        const isCustomBio = Boolean(state.profileCustomized);
+        const savedNote = isCustomBio
+          ? ('已記錄自訂參數' + (state.profileSavedAt ? '（' + state.profileSavedAt + ' 儲存）' : ''))
+          : '目前使用預設參考值';
         const bioHintEl = document.getElementById('bio-privacy-hint');
         if (bioHintEl) {
           bioHintEl.textContent = hidePriv
-            ? '已隱藏性別、年齡、身高及體重數值（背景起步負重校準照常運作）。'
-            : '修改完成後，可點按右側按鈕重新隱藏個人身體資料。';
+            ? (savedNote + ' · 已隱藏性別、年齡、身高及體重數值（背景負重與熱量校準照常運作）。')
+            : (savedNote + ' · 輸入後會即時儲存，修改完可點按「儲存並隱藏數值」。');
         }
         const bioChip = document.getElementById('bio-summary-chip');
         if (bioChip) {
-          bioChip.textContent = hidePriv
-            ? '個人資料已隱藏'
-            : ((p.sex === 'female' ? '女士' : '男士') + ' · ' + bio.w + ' kg · ' + bio.h + ' cm · ' + bio.age + ' 歲');
+          if (hidePriv) {
+            bioChip.textContent = isCustomBio ? '已儲存自訂參數（已隱藏）' : '個人資料已隱藏';
+            bioChip.className = isCustomBio ? 'bal-badge-ok' : 'stat-chip';
+          } else {
+            bioChip.textContent = (p.sex === 'female' ? '女士' : '男士') + ' · ' + bio.w + ' kg · ' + bio.h + ' cm · ' + bio.age + ' 歲';
+            bioChip.className = 'stat-chip';
+          }
         }
+        updateStorageDiagUI();
         const splitNames = { full_body: '全身均衡 A/B', upper_lower: '上下半身分化', ppl: '推 / 拉 / 腿三分化', antagonist: '拮抗肌超級組' };
         const goalNames = { recomp: '執靚線條', fatloss: '減肚腩收身', strength: '增強力量', cardio_hybrid: '心肺+肌力雙修', posture_core: '久坐護脊', functional: '行山體能' };
         const cardioNames = { post_zone2: '課後 15分 Zone 2', hiit_finisher: '課後 8分 HIIT', separate_day: '獨立帶氧日', none: '純重訓' };
@@ -7305,7 +7539,7 @@
           const kbBan = cloneDoc.querySelector('#kb-personal-banner');
           if (kbBan) { kbBan.innerHTML = ''; kbBan.classList.add('hidden'); }
           const bioChipCl = cloneDoc.querySelector('#bio-summary-chip');
-          if (bioChipCl) bioChipCl.textContent = '個人資料已隱藏';
+          if (bioChipCl) { bioChipCl.textContent = '個人資料已隱藏'; bioChipCl.className = 'stat-chip'; }
           const bioDetCl = cloneDoc.querySelector('#bio-calibration-details');
           if (bioDetCl) bioDetCl.removeAttribute('open');
           const bioWrapCl = cloneDoc.querySelector('#bio-fields-private-wrap');
@@ -7418,14 +7652,23 @@
           showToast('已清除本課已剔組數');
         });
 
-        // Reset Plan Profile Settings to Defaults
+        // Reset Plan Workout Options to Defaults WITHOUT wiping user's saved Age, Height, Weight & Sex!
         document.getElementById('btn-reset-plan-defaults').addEventListener('click', function () {
           pushUndo('還原預設訓練計劃設定');
-          state.profile = JSON.parse(JSON.stringify(DEFAULT_STATE.profile));
+          const keepSex = state.profile.sex;
+          const keepAge = state.profile.age;
+          const keepH = state.profile.heightCm;
+          const keepW = state.profile.weightKg;
+          state.profile = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE.profile)), {
+            sex: keepSex,
+            age: keepAge,
+            heightCm: keepH,
+            weightKg: keepW
+          });
           state.activeExercises = buildActiveExercisesFromTemplate(state.activeTemplateId || 'A');
           saveState();
           renderPlanTab();
-          showToast('已還原預設場地、重點與個人參數');
+          showToast('已還原預設流派、場地與目標（已保留你的個人身體參數）');
         });
 
         // Restore Sample Food Items
@@ -7629,28 +7872,125 @@
           });
         });
 
-        // Optional Body Stats
+        // Body Stats: Instant Auto-Save on Typing (without stealing focus) + Explicit Save & Hide Buttons
         const profileMap = [
           { id: 'prof-sex', key: 'sex', isNum: false },
-          { id: 'prof-age', key: 'age', isNum: true },
-          { id: 'prof-height', key: 'heightCm', isNum: true },
-          { id: 'prof-weight', key: 'weightKg', isNum: true },
-          { id: 'prof-freq', key: 'frequency', isNum: true }
+          { id: 'prof-age', key: 'age', isNum: true, min: 15, max: 100 },
+          { id: 'prof-height', key: 'heightCm', isNum: true, min: 110, max: 240 },
+          { id: 'prof-weight', key: 'weightKg', isNum: true, min: 30, max: 220 },
+          { id: 'prof-freq', key: 'frequency', isNum: true, min: 1, max: 6 }
         ];
+
+        function commitAllBioInputsFromDom(shouldHideAfter, showConfirmToast) {
+          pushUndo('儲存個人身體參數');
+          const sexEl = document.getElementById('prof-sex');
+          const ageEl = document.getElementById('prof-age');
+          const hEl = document.getElementById('prof-height');
+          const wEl = document.getElementById('prof-weight');
+          const fEl = document.getElementById('prof-freq');
+
+          if (sexEl && (sexEl.value === 'male' || sexEl.value === 'female')) state.profile.sex = sexEl.value;
+          const ageV = ageEl ? Number(ageEl.value) : NaN;
+          if (!isNaN(ageV) && ageV >= 15 && ageV <= 100) state.profile.age = Math.round(ageV);
+          const hV = hEl ? Number(hEl.value) : NaN;
+          if (!isNaN(hV) && hV >= 110 && hV <= 240) state.profile.heightCm = Math.round(hV);
+          const wV = wEl ? Number(wEl.value) : NaN;
+          if (!isNaN(wV) && wV >= 30 && wV <= 220) state.profile.weightKg = Math.round(wV * 10) / 10;
+          const fV = fEl ? Number(fEl.value) : NaN;
+          if (!isNaN(fV) && (fV === 2 || fV === 3)) state.profile.frequency = fV;
+
+          state.profileCustomized = true;
+          state.profileSavedAt = formatNowHHMM();
+          if (shouldHideAfter) state.hidePersonalInfo = true;
+          lastAdjustmentDeltaMsg = '身體參數已儲存：已按最新參數重新計算建議起步負重、每日熱量與蛋白質目標。';
+          state.activeExercises = buildActiveExercisesFromTemplate(state.activeTemplateId || 'A');
+          saveState();
+          refreshAllActive();
+          if (showConfirmToast) {
+            showToast(shouldHideAfter ? '已儲存身高、體重與年齡，並自動隱藏個人數值' : '已儲存最新身高、體重與年齡參數');
+          }
+        }
+
         profileMap.forEach(function (item) {
           const el = document.getElementById(item.id);
+          if (!el) return;
+          if (item.isNum && item.key !== 'frequency') {
+            // Save immediately on every valid keystroke without re-rendering DOM or losing cursor!
+            el.addEventListener('input', function () {
+              const rawStr = String(el.value || '').trim();
+              if (!rawStr) return;
+              const num = Number(rawStr);
+              if (!isNaN(num) && num >= item.min && num <= item.max) {
+                state.profile[item.key] = item.key === 'weightKg' ? (Math.round(num * 10) / 10) : Math.round(num);
+                state.profileCustomized = true;
+                state.profileSavedAt = formatNowHHMM();
+                state.activeExercises = buildActiveExercisesFromTemplate(state.activeTemplateId || 'A');
+                saveState();
+                // Update summary chip & biometric box live without touching focused <input> elements
+                renderPlanTab();
+              }
+            });
+          }
           el.addEventListener('change', function () {
-            pushUndo('更新個人身體數據');
-            state.profile[item.key] = item.isNum ? (Number(el.value) || state.profile[item.key]) : el.value;
+            const num = Number(el.value);
+            if (item.isNum) {
+              if (!isNaN(num) && num >= item.min && num <= item.max) {
+                state.profile[item.key] = item.key === 'weightKg' ? (Math.round(num * 10) / 10) : Math.round(num);
+              } else {
+                el.value = state.profile[item.key];
+                showToast('請輸入合理範圍數值（' + item.min + '–' + item.max + '）', false);
+                return;
+              }
+            } else {
+              state.profile[item.key] = el.value;
+            }
+            if (item.key !== 'frequency') {
+              state.profileCustomized = true;
+              state.profileSavedAt = formatNowHHMM();
+            }
             lastAdjustmentDeltaMsg = item.key === 'frequency'
               ? ('課數調節影響：每週 ' + state.profile.frequency + ' 課，全週各肌群總組數與恢復分配已同步更新。')
-              : '身體數據調節影響：已按最新身高、體重與年齡重新計算各部位建議起步公斤數、心肺 Zone 2 心率及護膝動作排序。';
+              : '身體數據調節影響：已按最新參數重新計算各部位建議起步公斤數與營養目標。';
             state.activeExercises = buildActiveExercisesFromTemplate(state.activeTemplateId || 'A');
             saveState();
-            renderPlanTab();
-            showToast('已按最新身高、體重及年齡重算課表與建議負重');
+            refreshAllActive();
+            showToast(item.key === 'frequency' ? '已更新每週目標課數' : '已自動儲存最新身體參數並更新負重與飲食目標');
           });
         });
+
+        const btnSaveBioKeep = document.getElementById('btn-save-bio-keep');
+        if (btnSaveBioKeep) {
+          btnSaveBioKeep.addEventListener('click', function () {
+            commitAllBioInputsFromDom(false, true);
+          });
+        }
+        const btnSaveBioHide = document.getElementById('btn-save-bio-and-hide');
+        if (btnSaveBioHide) {
+          btnSaveBioHide.addEventListener('click', function () {
+            commitAllBioInputsFromDom(true, true);
+          });
+        }
+        const btnOpenBioEditor = document.getElementById('btn-open-bio-editor');
+        if (btnOpenBioEditor) {
+          btnOpenBioEditor.addEventListener('click', function () {
+            state.hidePersonalInfo = false;
+            saveState();
+            document.getElementById('themeDrawer').classList.add('hidden');
+            const htb = document.getElementById('headerToolsBar');
+            if (htb) htb.classList.remove('mob-open');
+            switchTab('plan');
+            const pDrawer = document.getElementById('plan-settings-drawer');
+            const bDet = document.getElementById('bio-calibration-details');
+            if (pDrawer) pDrawer.setAttribute('open', '');
+            if (bDet) bDet.setAttribute('open', '');
+            renderPlanTab();
+            setTimeout(function () {
+              const targetInp = document.getElementById('prof-weight');
+              if (bDet) bDet.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              if (targetInp) targetInp.focus();
+            }, 80);
+          });
+        }
 
         // Logger Controls
         document.getElementById('logger-date').addEventListener('change', function (e) {
@@ -8072,6 +8412,8 @@
 
           if (res.weight !== null) {
             state.profile.weightKg = res.weight;
+            state.profileCustomized = true;
+            state.profileSavedAt = formatNowHHMM();
             const wInp = document.getElementById('sync-hw-weight');
             if (wInp) wInp.value = res.weight;
             parts.push(state.hidePersonalInfo !== false ? '身體參數已更新' : ('體重 ' + res.weight + 'kg'));
@@ -8328,7 +8670,7 @@
           const yzP = document.getElementById('sync-yazio-protein').value.trim();
           const yzK = document.getElementById('sync-yazio-kcal').value.trim();
 
-          if (newW >= 35 && newW <= 180) state.profile.weightKg = Math.round(newW * 10) / 10;
+          if (newW >= 35 && newW <= 180) { state.profile.weightKg = Math.round(newW * 10) / 10; state.profileCustomized = true; state.profileSavedAt = formatNowHHMM(); }
           if (!state.externalSync) state.externalSync = { dailySteps: 7500, weightHistory: [], lastSyncInfo: 'Huawei Health → YAZIO Pro 已連通' };
           if (newSteps >= 0 && newSteps <= 60000) state.externalSync.dailySteps = Math.round(newSteps);
 
@@ -8439,16 +8781,32 @@
       }
 
       let resizeTimer = null;
+      let lastResizeWidth = window.innerWidth || 0;
       window.addEventListener('resize', function () {
+        // Ignore vertical-only height changes triggered by mobile on-screen virtual keyboard!
+        const curW = window.innerWidth || 0;
+        if (Math.abs(curW - lastResizeWidth) < 12) return;
+        lastResizeWidth = curW;
+        // Never re-render while user is actively typing in an input or select!
+        const actTag = (document.activeElement && document.activeElement.tagName) ? document.activeElement.tagName.toUpperCase() : '';
+        if (actTag === 'INPUT' || actTag === 'SELECT' || actTag === 'TEXTAREA') return;
         if (resizeTimer) clearTimeout(resizeTimer);
         resizeTimer = setTimeout(function () {
           updateUndoButtonUI();
           refreshAllActive();
-        }, 120);
+        }, 140);
+      });
+
+      // Flush pending state safely when leaving or backgrounding mobile PWA / tab
+      window.addEventListener('pagehide', function () {
+        saveState();
       });
 
       // ==================== 12. BOOTSTRAP ====================
-      window.addEventListener('DOMContentLoaded', function () {
+      let appBooted = false;
+      function initFitPulseApp() {
+        if (appBooted) return;
+        appBooted = true;
         loadSavedTheme();
         normalizeActiveExercises();
         populateAddExerciseDropdown();
@@ -8456,7 +8814,14 @@
         bindEvents();
         updateUndoButtonUI();
         switchTab(state.activeTab || 'dashboard');
-      });
+        updateStorageDiagUI();
+        hydratePersistentStorageAsync();
+      }
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', initFitPulseApp);
+      } else {
+        initFitPulseApp();
+      }
     })();
   </script>
 </body>
