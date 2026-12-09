@@ -1023,6 +1023,15 @@
         </div>
       </div>
 
+      <!-- Global Personal Data Privacy Guard -->
+      <div class="flex-between" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);gap:10px;">
+        <div>
+          <div style="font-size:var(--fs-sm);font-weight:700;">私隱保護（隱藏個人身體資料）</div>
+          <p style="font-size:var(--fs-xs);color:var(--muted);margin-top:2px;">預設開啟：在知識庫及各頁面隱藏性別、年齡、身高、體重及 BMI 顯示，背景負重與營養計算照常運作。</p>
+        </div>
+        <button type="button" id="btn-global-privacy-toggle" class="pill-btn pill-sm active" style="flex-shrink:0;">已隱藏個人資料</button>
+      </div>
+
       <!-- App Icon & Home-Screen Customizer for GitHub Pages Deployment -->
       <div id="iconStudioSection" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);" class="stack-md">
         <div>
@@ -1435,46 +1444,57 @@
           </div>
         </div>
 
-        <!-- Personal Body Stats (Directly calibrates starting load, age-safe rep/rest, HR zones & lever cues) -->
-        <details class="studio-details" open style="margin-top:10px;background:var(--bg);">
+        <!-- Personal Body Stats (Collapsed & Masked by default for privacy) -->
+        <details id="bio-calibration-details" class="studio-details" style="margin-top:10px;background:var(--bg);">
           <summary>
-            <span>6. 個人身體數據（即時連動起步負重、Zone 2 燃脂心率與槓桿提示）</span>
-            <span id="bio-summary-chip" class="stat-chip">男士 · 72 kg · 173 cm · 35 歲</span>
+            <span>6. 課數與參數校準（個人身體資料預設隱藏）</span>
+            <span id="bio-summary-chip" class="stat-chip">個人資料已隱藏</span>
           </summary>
-          <div class="grid-4" style="gap:10px;">
+          <div class="stack-md" style="margin-top:10px;">
             <div>
-              <label for="prof-sex" class="field-label">性別</label>
-              <select id="prof-sex" class="clean-select">
-                <option value="male">男士</option>
-                <option value="female">女士</option>
-              </select>
-            </div>
-            <div>
-              <label for="prof-weight" class="field-label">體重 (kg)</label>
-              <input id="prof-weight" type="number" min="35" max="180" step="0.5" value="72" class="clean-input num-font" />
-            </div>
-            <div>
-              <label for="prof-height" class="field-label">身高 (cm)</label>
-              <input id="prof-height" type="number" min="130" max="220" value="173" class="clean-input num-font" />
-            </div>
-            <div>
-              <label for="prof-age" class="field-label">年齡</label>
-              <input id="prof-age" type="number" min="18" max="80" value="35" class="clean-input num-font" />
-            </div>
-            <div style="display:none;">
-              <select id="prof-goal"><option value="recomp">recomp</option><option value="fatloss">fatloss</option><option value="strength">strength</option><option value="cardio_hybrid">cardio_hybrid</option><option value="posture_core">posture_core</option><option value="functional">functional</option></select>
-              <select id="prof-venue"><option value="full_gym">full_gym</option><option value="clubhouse">clubhouse</option><option value="home_db">home_db</option></select>
-              <select id="prof-duration"><option value="standard">standard</option><option value="express">express</option></select>
-            </div>
-            <div style="grid-column: 1 / -1;">
               <label for="prof-freq" class="field-label">每星期目標課數</label>
               <select id="prof-freq" class="clean-select" style="max-width:340px;">
                 <option value="2">每星期 2 課（訓練計劃 A / B 交替）</option>
                 <option value="3">每星期 3 課（訓練計劃 A / B / C 循環）</option>
               </select>
             </div>
+
+            <div class="note-box flex-between" style="gap:8px;background:var(--surface) !important;">
+              <span id="bio-privacy-hint" style="font-size:var(--fs-xs);color:var(--muted);">已隱藏性別、年齡、身高及體重數值（背景起步負重校準照常運作）。</span>
+              <button type="button" id="btn-toggle-bio-privacy" class="pill-btn pill-sm" style="flex-shrink:0;">顯示以修改參數</button>
+            </div>
+
+            <div id="bio-fields-private-wrap" class="hidden stack-md">
+              <div class="grid-4" style="gap:10px;">
+                <div>
+                  <label for="prof-sex" class="field-label">生理參考組別</label>
+                  <select id="prof-sex" class="clean-select">
+                    <option value="male">男士</option>
+                    <option value="female">女士</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="prof-weight" class="field-label">體重 (kg)</label>
+                  <input id="prof-weight" type="number" min="35" max="180" step="0.5" value="72" class="clean-input num-font" />
+                </div>
+                <div>
+                  <label for="prof-height" class="field-label">身高 (cm)</label>
+                  <input id="prof-height" type="number" min="130" max="220" value="173" class="clean-input num-font" />
+                </div>
+                <div>
+                  <label for="prof-age" class="field-label">年齡</label>
+                  <input id="prof-age" type="number" min="18" max="80" value="35" class="clean-input num-font" />
+                </div>
+              </div>
+              <div id="biometric-impact-box" class="note-box" style="background:var(--surface);"></div>
+            </div>
+
+            <div style="display:none;">
+              <select id="prof-goal"><option value="recomp">recomp</option><option value="fatloss">fatloss</option><option value="strength">strength</option><option value="cardio_hybrid">cardio_hybrid</option><option value="posture_core">posture_core</option><option value="functional">functional</option></select>
+              <select id="prof-venue"><option value="full_gym">full_gym</option><option value="clubhouse">clubhouse</option><option value="home_db">home_db</option></select>
+              <select id="prof-duration"><option value="standard">standard</option><option value="express">express</option></select>
+            </div>
           </div>
-          <div id="biometric-impact-box" class="note-box" style="margin-top:10px;background:var(--surface);"></div>
         </details>
         </div>
       </details>
@@ -1515,7 +1535,7 @@
         <div class="card-head" style="margin-bottom:2px;">
           <div>
             <h2 class="sec-title">每日營養目標</h2>
-            <p id="nutrition-profile-caption" class="chart-note" style="margin-top:4px;">目前設定：男士 72 kg</p>
+            <p id="nutrition-profile-caption" class="chart-note" style="margin-top:4px;">按訓練日與日常活動量動態調整</p>
           </div>
           <div class="seg-tabs nutri-seg-pair">
             <button type="button" data-daytype="train" class="nutri-day-btn seg-btn active">訓練日<span class="mob-sub-hide">（高碳補醣）</span></button>
@@ -1542,7 +1562,7 @@
           <div class="kpi-card">
             <div class="kpi-label">每日飲水目標</div>
             <div id="hydration-badge" class="kpi-val">2.4 L</div>
-            <div class="kpi-sub">基礎 <span id="nutri-bmr">1,650</span> ｜ 總消耗 <span id="nutri-tdee">2,269</span> kcal (<span id="nutri-mult-label">×1.375</span>)</div>
+            <div class="kpi-sub"><span id="nutri-hydration-priv-note">運動日建議每小時分次補水</span><span id="nutri-bmr-wrap" class="hidden">基礎 <span id="nutri-bmr">1,650</span> ｜ 總消耗 <span id="nutri-tdee">2,269</span> kcal (<span id="nutri-mult-label">×1.375</span>)</span></div>
           </div>
         </div>
 
@@ -1552,7 +1572,7 @@
             <div style="flex:1 1 220px;min-width:0;">
               <div class="flex-row-wrap" style="margin-bottom:4px;">
                 <span class="badge-accent" style="background:var(--c2);color:#FFFFFF;">Huawei Health → YAZIO Pro 已連通</span>
-                <span id="yazio-last-macros-badge" style="font-size:var(--fs-xs);color:var(--muted);">體重、步數與飲食由 YAZIO Pro 自動整合</span>
+                <span id="yazio-last-macros-badge" style="font-size:var(--fs-xs);color:var(--muted);">步數與飲食目標由 YAZIO Pro 自動整合</span>
               </div>
               <p id="synergy-summary-line" style="font-size:var(--fs-xs);color:var(--muted);">
                 YAZIO 營養目標比例：<strong id="yazio-pro-ratio-readout" style="color:var(--text);">碳水 47% · 蛋白質 25% · 脂肪 28%</strong>
@@ -1728,11 +1748,11 @@
 
         <input id="kb-search-input" type="text" placeholder="搜尋 30 篇專題（例：燒味、肌酸、168、肚腩、組間、血糖、滾筒）" class="clean-input" />
 
-        <div id="kb-personal-banner" class="note-box" style="padding:10px 13px !important;"></div>
+        <div id="kb-personal-banner" class="note-box hidden" aria-hidden="true"><button type="button" id="btn-kb-filter-mine" class="hidden" tabindex="-1"></button></div>
 
         <div id="kb-category-pills" class="mob-scroll-strip flex-row-wrap" style="gap:7px;">
           <button type="button" id="kb-cat-all-btn" data-kbcat="all" class="kbcat-btn pill-btn pill-sm active">全部專題 (12)</button>
-          <button type="button" data-kbcat="matched" class="kbcat-btn pill-btn pill-sm">貼合我設定</button>
+          <button type="button" data-kbcat="matched" class="kbcat-btn pill-btn pill-sm hidden">貼合我設定</button>
           <button type="button" id="kb-cat-saved-btn" data-kbcat="saved" class="kbcat-btn pill-btn pill-sm">已收藏</button>
           <button type="button" data-kbcat="methods" class="kbcat-btn pill-btn pill-sm">訓練計劃與方式</button>
           <button type="button" data-kbcat="cardio_neat" class="kbcat-btn pill-btn pill-sm">心肺步數與控糖</button>
@@ -1889,18 +1909,21 @@
       <!-- Quick Steppers & Watch Workout Check-In -->
       <div class="note-box stack-md">
         <div class="flex-between">
-          <div class="note-title" style="margin-bottom:0;">快速微調體重、步數與手錶運動</div>
+          <div class="note-title" style="margin-bottom:0;">快速微調步數與手錶運動</div>
           <button type="button" id="btn-log-hw-workout" class="pill-btn pill-sm pill-btn-good">+ 記錄手錶已完成一課</button>
         </div>
         <div class="flex-between">
           <div class="flex-row-wrap">
-            <span class="kpi-label">最新體重：</span>
-            <div class="tap-stepper">
-              <button type="button" id="btn-sync-w-dec" class="tap-adj-btn">−0.5</button>
-              <input id="sync-hw-weight" type="number" step="0.1" min="35" max="180" class="clean-input num-font" style="width:74px;min-height:1.85rem;padding:0.1rem 0.4rem;text-align:center;border:none;background:transparent;" />
-              <button type="button" id="btn-sync-w-inc" class="tap-adj-btn">+0.5</button>
+            <button type="button" id="btn-reveal-sync-weight" class="pill-btn pill-sm">修改體重參數（已隱藏）</button>
+            <div id="sync-weight-stepper-wrap" class="flex-row-wrap hidden">
+              <span class="kpi-label">體重：</span>
+              <div class="tap-stepper">
+                <button type="button" id="btn-sync-w-dec" class="tap-adj-btn">−0.5</button>
+                <input id="sync-hw-weight" type="number" step="0.1" min="35" max="180" class="clean-input num-font" style="width:74px;min-height:1.85rem;padding:0.1rem 0.4rem;text-align:center;border:none;background:transparent;" />
+                <button type="button" id="btn-sync-w-inc" class="tap-adj-btn">+0.5</button>
+              </div>
+              <span class="kpi-label">kg</span>
             </div>
-            <span class="kpi-label">kg</span>
           </div>
           <div class="flex-row-wrap">
             <span class="kpi-label">平日步數：</span>
@@ -2610,7 +2633,8 @@
         kbQuickTag: '',
         kbShowAll: false,
         kbExpandAll: false,
-        kbBookmarks: []
+        kbBookmarks: [],
+        hidePersonalInfo: true
       };
 
       let state = loadState();
@@ -2673,7 +2697,8 @@
               profile: Object.assign({}, DEFAULT_STATE.profile, parsed.profile || {}, { noDumbbell: (parsed.profile && typeof parsed.profile.noDumbbell === 'boolean') ? parsed.profile.noDumbbell : true, splitType: (parsed.profile && parsed.profile.splitType) ? parsed.profile.splitType : 'full_body', cardioMode: (parsed.profile && parsed.profile.cardioMode) ? parsed.profile.cardioMode : 'post_zone2' }),
               habit: Object.assign({}, DEFAULT_STATE.habit, parsed.habit || {}),
               externalSync: Object.assign({}, DEFAULT_STATE.externalSync, parsed.externalSync || {}),
-              kbBookmarks: Array.isArray(parsed.kbBookmarks) ? parsed.kbBookmarks : []
+              kbBookmarks: Array.isArray(parsed.kbBookmarks) ? parsed.kbBookmarks : [],
+              hidePersonalInfo: (typeof parsed.hidePersonalInfo === 'boolean') ? parsed.hidePersonalInfo : true
             });
           }
         } catch (e) {}
@@ -2867,7 +2892,7 @@
             { title: 'Pedersen 2022 全身 vs 上下半身 RCT (PMC)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9107721/' },
             { title: 'Iversen 2021 省時重訓指南 (PMC)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772/' }
           ],
-          matchFn: function () { return true; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_equipment_rir',
@@ -2888,7 +2913,7 @@
             { title: 'ACSM 2026 阻力訓練更新指引', url: 'https://acsm.org/resistance-training-guidelines-update-2026/' },
             { title: 'Helms 2016 RIR 保留餘力自覺強度研究 (PMC)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4961270/' }
           ],
-          matchFn: function (p) { return Boolean(p.noDumbbell || p.venue === 'home_db'); }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_rest_intervals',
@@ -2910,7 +2935,7 @@
             { title: 'Schoenfeld 2016 組間休息 3 分鐘 vs 1 分鐘 RCT (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/26605807/' },
             { title: 'Iversen 2021 拮抗肌超級組省時研究 (PMC)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8449772/' }
           ],
-          matchFn: function (p) { return p.goal === 'strength' || p.goal === 'recomp' || p.splitType === 'antagonist'; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_warmup_stretch',
@@ -2931,7 +2956,7 @@
             { title: 'Simic 2013 課前靜態伸展對肌力影響統合分析 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/22316148/' },
             { title: 'Chaabene 2019 短時伸展與運動表現綜述 (PMC)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6895680/' }
           ],
-          matchFn: function (p) { return Number(p.age) >= 38 || p.goal === 'posture_core'; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_concurrent_cardio',
@@ -2953,7 +2978,7 @@
             { title: 'Tanaka 2001 成人最大心率公式 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/11153730/' },
             { title: '香港衛生防護中心體能活動指引', url: 'https://www.chp.gov.hk/en/healthtopics/content/100200/8804.html' }
           ],
-          matchFn: function (p) { return p.cardioMode !== 'none' || p.goal === 'cardio_hybrid' || p.goal === 'fatloss'; }
+          matchFn: function () { return false; }
         },
 
         // ==================== 2. 心肺步數與控糖 (cardio_neat: 5 篇) ====================
@@ -2977,7 +3002,7 @@
             { title: 'Mandsager 2018 心肺適能與全因死亡率研究 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/30646252/' },
             { title: 'JAMA Network Open 全文數據 (PMC)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6324439/' }
           ],
-          matchFn: function (p) { return p.goal === 'cardio_hybrid' || p.goal === 'functional' || Number(p.age) >= 40; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_daily_steps_neat',
@@ -2998,7 +3023,7 @@
             { title: 'Paluch 2022 每日步數與死亡率 Lancet 統合分析 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/35247352/' },
             { title: 'Lancet Public Health 全文圖表 (PMC)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9289978/' }
           ],
-          matchFn: function () { return true; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_exercise_snacks',
@@ -3019,7 +3044,7 @@
             { title: 'Buffey 2022 打斷久坐微步行降血糖統合分析 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/35147898/' },
             { title: 'Sports Medicine 完整分析報告 (PMC)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9325803/' }
           ],
-          matchFn: function (p) { return p.goal === 'posture_core' || p.goal === 'fatloss' || Number(p.age) >= 35; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_insulin_metabolic',
@@ -3040,7 +3065,7 @@
             { title: 'Colberg 2016 美國糖尿病協會運動控糖官方聲明 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/27926890/' },
             { title: 'Diabetes Care 官方全文指引 (PMC)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6908414/' }
           ],
-          matchFn: function (p) { return Number(p.age) >= 40 || p.goal === 'fatloss' || p.goal === 'cardio_hybrid'; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_watch_hr_signals',
@@ -3061,7 +3086,7 @@
             { title: 'Tanaka 2001 成人最大心率預測公式 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/11153730/' },
             { title: '香港衛生防護中心運動強度與講話測試指引', url: 'https://www.chp.gov.hk/en/healthtopics/content/100200/8804.html' }
           ],
-          matchFn: function (p) { return p.cardioMode !== 'none'; }
+          matchFn: function () { return false; }
         },
 
         // ==================== 3. 飲食與營養配合 (nutrition: 6 篇) ====================
@@ -3085,7 +3110,7 @@
             { title: 'Barakat 2020 體態重組科學綜述 (NSCA SCJ)', url: 'https://www.semanticscholar.org/paper/Body-Recomposition%3A-Can-Trained-Individuals-Build-Barakat-Pearson/fa40632e786fa5a9b0409993ca8455cd53c8fc16' },
             { title: 'ISSN 運動與蛋白質官方立場聲明 (PMC)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5477153/' }
           ],
-          matchFn: function (p) { return p.goal === 'recomp' || p.goal === 'fatloss' || p.goal === 'strength'; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_hk_dining_timing',
@@ -3106,7 +3131,7 @@
             { title: '香港食安中心：本地碟頭粉麵飯營養研究報告 (PDF)', url: 'https://www.cfs.gov.hk/tc_chi/programme/programme_rafs/files/congee_rice_and_noodles_c.pdf' },
             { title: 'YAZIO 官方宏量營養素比例彈性建議', url: 'https://help.yazio.com/hc/en-us/articles/360000932785-Do-I-have-to-stick-to-the-suggested-macronutrient-ratio' }
           ],
-          matchFn: function () { return true; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_hk_siumei_sauces',
@@ -3128,7 +3153,7 @@
             { title: '香港食安中心：本地燒味鹵味鈉含量與脂肪研究', url: 'https://www.cfs.gov.hk/tc_chi/programme/programme_rafs/programme_rafs_n_01_28_Sodium_Content_in_Local_Siu_mei&Lo_mei_report.html' },
             { title: '香港食安中心：食物營養資料查詢系統', url: 'https://www.cfs.gov.hk/tc_chi/programme/programme_rafs/programme_rafs_n_01_01_nvic.html' }
           ],
-          matchFn: function () { return true; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_supplements_tier',
@@ -3149,7 +3174,7 @@
             { title: 'Kreider 2017 ISSN 肌酸安全性與效益官方聲明 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/28615996/' },
             { title: 'Guest 2021 ISSN 咖啡因與運動表現官方聲明 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/33388079/' }
           ],
-          matchFn: function (p) { return p.goal === 'strength' || p.goal === 'recomp'; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_168_fasting',
@@ -3169,7 +3194,7 @@
           refs: [
             { title: 'Liu 2022 NEJM 限時進食 vs 熱量控制一年期 RCT (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/35443107/' }
           ],
-          matchFn: function (p) { return p.goal === 'fatloss' || p.goal === 'recomp'; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_alcohol_drinks',
@@ -3190,7 +3215,7 @@
             { title: 'Parr 2014 酒精抑制運動後肌肉蛋白合成研究 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/24533082/' },
             { title: 'PLoS One 完整實驗數據全文', url: 'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0088384' }
           ],
-          matchFn: function (p) { return p.goal === 'fatloss' || p.goal === 'recomp'; }
+          matchFn: function () { return false; }
         },
 
         // ==================== 4. 合理目標與進度 (goals: 4 篇) ====================
@@ -3212,7 +3237,7 @@
           refs: [
             { title: 'Moritani & deVries 1979 神經適應與肌肥大時間線 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/453338/' }
           ],
-          matchFn: function () { return true; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_fatloss_rate_habit',
@@ -3234,7 +3259,7 @@
             { title: 'Lally 2010 66 日習慣養成研究摘要', url: 'https://daily-pact.com/how-long-to-form-a-habit' },
             { title: 'Gollwitzer 執行意圖研究綜述', url: 'https://goalsandprogress.com/implementation-intentions-gollwitzer-how-to/' }
           ],
-          matchFn: function (p) { return p.goal === 'fatloss' || p.goal === 'recomp'; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_busy_maintenance',
@@ -3255,7 +3280,7 @@
           refs: [
             { title: 'Spiering 2021 維持體能與肌力最低有效訓練量綜述 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/33629972/' }
           ],
-          matchFn: function () { return true; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_plateau_deload',
@@ -3276,7 +3301,7 @@
             { title: 'Trexler 2014 減重代謝適應與平台期對策綜述 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/24571926/' },
             { title: 'JISSN 全文機制分析 (PMC)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3943438/' }
           ],
-          matchFn: function (p) { return p.goal === 'fatloss' || p.goal === 'strength' || p.goal === 'recomp'; }
+          matchFn: function () { return false; }
         },
 
         // ==================== 5. 不同年齡重點 (age: 3 篇) ====================
@@ -3299,7 +3324,7 @@
             { title: 'ACSM 2026 全年齡阻力訓練建議', url: 'https://acsm.org/resistance-training-guidelines-update-2026/' },
             { title: 'Kolber 2014 重訓族群肩夾擠預防研究 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/24077379/' }
           ],
-          matchFn: function (p) { return Number(p.age) < 55; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_age_senior',
@@ -3320,7 +3345,7 @@
             { title: 'Fragala 2019 NSCA 熟齡及長者阻力訓練官方立場聲明 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/31343601/' },
             { title: 'NSCA 熟齡阻力訓練完整指引 PDF', url: 'https://www.nsca.com/contentassets/2a4112fb355a4a48853bbafbe070fb8e/resistance_training_for_older_adults__position.1.pdf' }
           ],
-          matchFn: function (p) { return Number(p.age) >= 50 || p.goal === 'functional'; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_posture_crossed',
@@ -3342,7 +3367,7 @@
             { title: 'Kolber 2014 肩胛肌力平衡與夾擠預防研究 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/24077379/' },
             { title: 'ACSM 2026 姿勢肌群與阻力訓練指引', url: 'https://acsm.org/resistance-training-guidelines-update-2026/' }
           ],
-          matchFn: function (p) { return p.goal === 'posture_core' || Number(p.age) >= 30; }
+          matchFn: function () { return false; }
         },
 
         // ==================== 6. 男女生理重點 (sex: 4 篇) ====================
@@ -3366,7 +3391,7 @@
             { title: 'Watson 2018 LIFTMOR 女性負重提升骨密度 RCT (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/28975661/' },
             { title: '女性大髀前後鏈 H:Q 比例與護膝研究 (PMC)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12193884/' }
           ],
-          matchFn: function (p) { return p.sex === 'female'; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_female_cycle',
@@ -3387,7 +3412,7 @@
             { title: 'Colenso-Semple & Phillips 2023 生理週期重訓傘狀綜述 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/37033884/' },
             { title: 'Frontiers 完整綜述全文 (PMC)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10076834/' }
           ],
-          matchFn: function (p) { return p.sex === 'female'; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_sex_male',
@@ -3408,7 +3433,7 @@
             { title: 'Negrete 2013 成人上下肢推拉肌力比例研究 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/23593552/' },
             { title: 'Kolber 2014 男性重訓者肩夾擠風險分析 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/24077379/' }
           ],
-          matchFn: function (p) { return p.sex === 'male'; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_spot_reduction_visceral',
@@ -3430,7 +3455,7 @@
             { title: 'Ismail 2012 運動消除內臟脂肪統合分析 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/21951360/' },
             { title: 'STRRIDE 帶氧與重訓減內臟脂肪對照試驗 (PMC)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3544497/' }
           ],
-          matchFn: function (p) { return p.goal === 'fatloss' || p.goal === 'recomp' || p.goal === 'cardio_hybrid'; }
+          matchFn: function () { return false; }
         },
 
         // ==================== 7. 護關節與恢復 (recovery: 3 篇) ====================
@@ -3454,7 +3479,7 @@
             { title: 'Kolber 2014 肩外旋強化預防肩峰下夾擠 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/24077379/' },
             { title: 'Kellis 2019 前後腿 H:Q 肌力平衡研究 (PMC)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6835705/' }
           ],
-          matchFn: function () { return true; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_doms_vs_pain',
@@ -3476,7 +3501,7 @@
             { title: 'ACSM 2026 安全阻力訓練與關節保護原則', url: 'https://acsm.org/resistance-training-guidelines-update-2026/' },
             { title: 'Fragala 2019 NSCA 器械安全與負荷監控聲明 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/31343601/' }
           ],
-          matchFn: function () { return true; }
+          matchFn: function () { return false; }
         },
         {
           id: 'kb_foam_rolling_recovery',
@@ -3497,7 +3522,7 @@
             { title: 'Wiewelhove 2019 泡沫軸滾筒對表現與恢復統合分析 (PubMed)', url: 'https://pubmed.ncbi.nlm.nih.gov/31024339/' },
             { title: 'Frontiers in Physiology 全文報告 (PMC)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6465761/' }
           ],
-          matchFn: function (p) { return p.goal === 'posture_core' || p.goal === 'functional' || Number(p.age) >= 35; }
+          matchFn: function () { return false; }
         }
       ];
 
@@ -4184,13 +4209,13 @@
             repCeiling = 12;
             defaultReps = 10;
             restSec = 120;
-            summaryLabel = '樂齡力量護骨重點｜每組 8–12 下｜組間唞 120 秒';
+            summaryLabel = '穩健力量護骨重點｜每組 8–12 下｜組間唞 120 秒';
           } else if (bio.age >= 40) {
             repRange = '8–10';
             repCeiling = 10;
             defaultReps = 8;
             restSec = 120;
-            summaryLabel = '熟齡力量護關節｜每組 8–10 下｜組間唞 120 秒';
+            summaryLabel = '穩健力量護關節｜每組 8–10 下｜組間唞 120 秒';
           } else {
             repRange = '6–8';
             repCeiling = 8;
@@ -4229,10 +4254,10 @@
             repCeiling = 15;
             defaultReps = 12;
             restSec = 120;
-            summaryLabel = '樂齡增肌防流失｜每組 10–15 下（' + bio.rirCue + '）';
+            summaryLabel = '穩健增肌與關節保護｜每組 10–15 下（' + bio.rirCue + '）';
           } else if (bio.age >= 40) {
             restSec = 105;
-            summaryLabel = '熟齡線條與防寒背｜每組 8–12 下｜組間唞 105 秒';
+            summaryLabel = '線條雕塑與防寒背｜每組 8–12 下｜組間唞 105 秒';
           }
         }
 
@@ -4838,7 +4863,7 @@
           const last = state.logs[state.logs.length - 1];
           latestEl.textContent = '上課：' + last.date.slice(5) + ' ' + last.title;
         } else {
-          latestEl.textContent = '體重 ' + state.profile.weightKg + ' kg · 步數 ' + Number((state.externalSync && state.externalSync.dailySteps) || 7500).toLocaleString('en-US');
+          latestEl.textContent = '隨時開操打卡 · 建立每週運動習慣';
         }
 
         applyStudioTheme();
@@ -5353,9 +5378,27 @@
         }
 
         const bio = computeBiometricCalibration(p);
+        const hidePriv = state.hidePersonalInfo !== false;
+        const privGlobalBtn = document.getElementById('btn-global-privacy-toggle');
+        if (privGlobalBtn) {
+          privGlobalBtn.classList.toggle('active', hidePriv);
+          privGlobalBtn.textContent = hidePriv ? '已隱藏個人資料' : '顯示個人資料中';
+        }
+        const bioFieldsWrap = document.getElementById('bio-fields-private-wrap');
+        if (bioFieldsWrap) bioFieldsWrap.classList.toggle('hidden', hidePriv);
+        const bioToggleBtn = document.getElementById('btn-toggle-bio-privacy');
+        if (bioToggleBtn) bioToggleBtn.textContent = hidePriv ? '顯示以修改參數' : '隱藏個人資料';
+        const bioHintEl = document.getElementById('bio-privacy-hint');
+        if (bioHintEl) {
+          bioHintEl.textContent = hidePriv
+            ? '已隱藏性別、年齡、身高及體重數值（背景起步負重校準照常運作）。'
+            : '修改完成後，可點按右側按鈕重新隱藏個人身體資料。';
+        }
         const bioChip = document.getElementById('bio-summary-chip');
         if (bioChip) {
-          bioChip.textContent = (p.sex === 'female' ? '女士' : '男士') + ' · ' + bio.w + ' kg · ' + bio.h + ' cm · ' + bio.age + ' 歲（負重 ×' + bio.loadMult + '）';
+          bioChip.textContent = hidePriv
+            ? '個人資料已隱藏'
+            : ((p.sex === 'female' ? '女士' : '男士') + ' · ' + bio.w + ' kg · ' + bio.h + ' cm · ' + bio.age + ' 歲');
         }
         const splitNames = { full_body: '全身均衡 A/B', upper_lower: '上下半身分化', ppl: '推 / 拉 / 腿三分化', antagonist: '拮抗肌超級組' };
         const goalNames = { recomp: '執靚線條', fatloss: '減肚腩收身', strength: '增強力量', cardio_hybrid: '心肺+肌力雙修', posture_core: '久坐護脊', functional: '行山體能' };
@@ -5371,14 +5414,14 @@
 
         const bioBox = document.getElementById('biometric-impact-box');
         if (bioBox) {
-          bioBox.innerHTML =
+          bioBox.innerHTML = hidePriv ? '' : (
             '<div class="flex-row-wrap" style="gap:6px;margin-bottom:6px;">' +
               '<span class="focus-pill-primary">起步負重 ×' + bio.loadMult + '</span>' +
               '<span class="focus-pill-primary" style="color:var(--c2);">Zone 2：' + bio.z2Min + '–' + bio.z2Max + ' bpm</span>' +
               '<span class="focus-pill-primary" style="color:var(--c3);">間歇：' + bio.hiitMin + '–' + bio.hiitMax + ' bpm</span>' +
-              '<span class="stat-chip">BMI ' + bio.bmi + '</span>' +
             '</div>' +
-            '<div style="font-size:var(--fs-xs);color:var(--muted);line-height:1.45;">' + escapeHtml(bio.leverNote) + '</div>';
+            '<div style="font-size:var(--fs-xs);color:var(--muted);line-height:1.45;">' + escapeHtml(bio.leverNote) + '</div>'
+          );
         }
 
         const rx = getRepAndSetPrescription(p, false);
@@ -5893,8 +5936,14 @@
         const n = computeNutritionTargets();
         const p = state.profile;
 
-        document.getElementById('nutrition-profile-caption').textContent =
-          (p.sex === 'female' ? '女士' : '男士') + ' · ' + p.weightKg + ' kg · 日均 ' + ((state.externalSync && state.externalSync.dailySteps) ? Number(state.externalSync.dailySteps).toLocaleString('en-US') : '7,500') + ' 步 · 每週 ' + p.frequency + ' 課';
+        const hidePrivNutri = state.hidePersonalInfo !== false;
+        document.getElementById('nutrition-profile-caption').textContent = hidePrivNutri
+          ? ('每週目標 ' + p.frequency + ' 課 · 按訓練日與日常活動量動態調整')
+          : ((p.sex === 'female' ? '女士' : '男士') + ' · ' + p.weightKg + ' kg · 日均 ' + ((state.externalSync && state.externalSync.dailySteps) ? Number(state.externalSync.dailySteps).toLocaleString('en-US') : '7,500') + ' 步 · 每週 ' + p.frequency + ' 課');
+        const bmrWrapEl = document.getElementById('nutri-bmr-wrap');
+        const hydPrivNoteEl = document.getElementById('nutri-hydration-priv-note');
+        if (bmrWrapEl) bmrWrapEl.classList.toggle('hidden', hidePrivNutri);
+        if (hydPrivNoteEl) hydPrivNoteEl.classList.toggle('hidden', !hidePrivNutri);
 
         document.querySelectorAll('.nutri-day-btn').forEach(function (btn) {
           btn.classList.toggle('active', btn.getAttribute('data-daytype') === state.nutritionDayType);
@@ -5919,7 +5968,7 @@
           if (state.externalSync && state.externalSync.lastMacrosSummary) {
             yzBadge.textContent = '最近同步：' + state.externalSync.lastMacrosSummary;
           } else {
-            yzBadge.textContent = '體重、步數與飲食由 YAZIO Pro 自動整合';
+            yzBadge.textContent = '步數與飲食目標由 YAZIO Pro 自動整合';
           }
         }
 
@@ -6425,6 +6474,7 @@
       function renderKnowledgeTab() {
         const p = state.profile || {};
         const query = (state.kbSearch || '').trim().toLowerCase();
+        if (state.kbCategory === 'matched') state.kbCategory = 'all';
         const cat = state.kbCategory || 'all';
         const qTag = state.kbQuickTag || '';
         const expandAll = Boolean(state.kbExpandAll);
@@ -6471,33 +6521,16 @@
         const expBtn = document.getElementById('btn-kb-toggle-all');
         if (expBtn) expBtn.textContent = expandAll ? '全部收起' : '全部展開';
 
-        const sexShort = p.sex === 'female' ? '女士護膝護骨' : '男士推拉均衡';
-        const ageN = Number(p.age) || 35;
-        const goalShortMap = {
-          recomp: '體態重組',
-          fatloss: '減脂保肌',
-          strength: '增強力量',
-          cardio_hybrid: '重訓+帶氧',
-          posture_core: '久坐護脊',
-          functional: '行山防跌'
-        };
+        // Privacy guarantee: never display personal profile data (sex, age, height, weight) on Knowledge Base
         const banner = document.getElementById('kb-personal-banner');
         if (banner) {
-          banner.innerHTML =
-            '<div class="flex-between" style="gap:8px;flex-wrap:nowrap;">' +
-              '<div style="font-size:var(--fs-xs);line-height:1.4;min-width:0;">' +
-                '<span style="color:var(--muted);">個人重點：</span><strong>' + escapeHtml(sexShort + ' · ' + ageN + ' 歲 · ' + (goalShortMap[p.goal] || '全身均衡')) + '</strong>' +
-              '</div>' +
-              '<button type="button" id="btn-kb-filter-mine" class="pill-btn pill-sm ' + (cat === 'matched' ? 'active' : '') + '" style="flex-shrink:0;">只睇貼合</button>' +
-            '</div>';
-          const mineBtn = document.getElementById('btn-kb-filter-mine');
-          if (mineBtn) {
-            mineBtn.addEventListener('click', function () {
-              state.kbCategory = (state.kbCategory === 'matched') ? 'all' : 'matched';
-              renderKnowledgeTab();
-            });
-          }
+          banner.classList.add('hidden');
         }
+        const mineBtn = document.getElementById('btn-kb-filter-mine');
+        if (mineBtn) mineBtn.classList.add('hidden');
+        document.querySelectorAll('[data-kbcat="matched"]').forEach(function (el) {
+          el.classList.add('hidden');
+        });
 
         let filtered = KNOWLEDGE_BASE_DB.filter(function (item) {
           const isMatched = Boolean(item.matchFn && item.matchFn(p));
@@ -6912,6 +6945,12 @@
 
       // ==================== 10. REFRESH & NAVIGATION ====================
       function refreshAllActive() {
+        const hidePrivNow = state.hidePersonalInfo !== false;
+        const privGlobalBtnNow = document.getElementById('btn-global-privacy-toggle');
+        if (privGlobalBtnNow) {
+          privGlobalBtnNow.classList.toggle('active', hidePrivNow);
+          privGlobalBtnNow.textContent = hidePrivNow ? '已隱藏個人資料' : '顯示個人資料中';
+        }
         applyStudioTheme();
         if (state.activeTab === 'dashboard') renderDashboard();
         if (state.activeTab === 'plan') renderPlanTab();
@@ -7262,6 +7301,19 @@
           if (tc) tc.innerHTML = '';
           const tt = cloneDoc.querySelector('#svgTooltip');
           if (tt) tt.style.display = 'none';
+          // Scrub personal data fields in exported static HTML for safe public GitHub Pages hosting
+          const kbBan = cloneDoc.querySelector('#kb-personal-banner');
+          if (kbBan) { kbBan.innerHTML = ''; kbBan.classList.add('hidden'); }
+          const bioChipCl = cloneDoc.querySelector('#bio-summary-chip');
+          if (bioChipCl) bioChipCl.textContent = '個人資料已隱藏';
+          const bioDetCl = cloneDoc.querySelector('#bio-calibration-details');
+          if (bioDetCl) bioDetCl.removeAttribute('open');
+          const bioWrapCl = cloneDoc.querySelector('#bio-fields-private-wrap');
+          if (bioWrapCl) bioWrapCl.classList.add('hidden');
+          const bioBoxCl = cloneDoc.querySelector('#biometric-impact-box');
+          if (bioBoxCl) bioBoxCl.innerHTML = '';
+          const nutCapCl = cloneDoc.querySelector('#nutrition-profile-caption');
+          if (nutCapCl) nutCapCl.textContent = '按訓練日與日常活動量動態調整';
 
           const serialized = '<!DOCTYPE html>\\n' + cloneDoc.outerHTML;
           const blob = new Blob([serialized], { type: 'text/html;charset=utf-8' });
@@ -7855,6 +7907,29 @@
           });
         }
 
+        function togglePersonalPrivacyMode() {
+          state.hidePersonalInfo = !(state.hidePersonalInfo !== false);
+          saveState();
+          refreshAllActive();
+          showToast(state.hidePersonalInfo ? '已隱藏所有頁面的個人身體資料' : '已暫時顯示身體參數供修改', false);
+        }
+        const globalPrivBtn = document.getElementById('btn-global-privacy-toggle');
+        if (globalPrivBtn) {
+          globalPrivBtn.addEventListener('click', togglePersonalPrivacyMode);
+        }
+        const bioPrivBtn = document.getElementById('btn-toggle-bio-privacy');
+        if (bioPrivBtn) {
+          bioPrivBtn.addEventListener('click', togglePersonalPrivacyMode);
+        }
+        const revSyncWBtn = document.getElementById('btn-reveal-sync-weight');
+        if (revSyncWBtn) {
+          revSyncWBtn.addEventListener('click', function () {
+            const wWrap = document.getElementById('sync-weight-stepper-wrap');
+            if (wWrap) wWrap.classList.remove('hidden');
+            revSyncWBtn.classList.add('hidden');
+          });
+        }
+
         document.getElementById('btn-close-machine-modal').addEventListener('click', closeMachineModal);
         document.getElementById('btn-modal-close-bottom').addEventListener('click', closeMachineModal);
         document.getElementById('machine-modal').addEventListener('click', function (e) {
@@ -7890,6 +7965,11 @@
         const syncModal = document.getElementById('sync-modal');
         function openSyncModal() {
           document.getElementById('sync-hw-weight').value = state.profile.weightKg;
+          const hidePrivSync = state.hidePersonalInfo !== false;
+          const wStepWrap = document.getElementById('sync-weight-stepper-wrap');
+          const revWBtn = document.getElementById('btn-reveal-sync-weight');
+          if (wStepWrap) wStepWrap.classList.toggle('hidden', hidePrivSync);
+          if (revWBtn) revWBtn.classList.toggle('hidden', !hidePrivSync);
           document.getElementById('sync-hw-steps').value = (state.externalSync && state.externalSync.dailySteps) ? state.externalSync.dailySteps : 7500;
           document.getElementById('sync-yazio-protein').value = '';
           document.getElementById('sync-yazio-kcal').value = '';
@@ -7994,7 +8074,7 @@
             state.profile.weightKg = res.weight;
             const wInp = document.getElementById('sync-hw-weight');
             if (wInp) wInp.value = res.weight;
-            parts.push('體重 ' + res.weight + 'kg');
+            parts.push(state.hidePersonalInfo !== false ? '身體參數已更新' : ('體重 ' + res.weight + 'kg'));
           }
           if (res.steps !== null) {
             state.externalSync.dailySteps = res.steps;
