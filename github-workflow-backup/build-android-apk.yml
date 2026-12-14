@@ -2,7 +2,8 @@ name: Build Signed Android APK (FitPulse HK)
 
 on:
   push:
-    branches: [ main, master ]
+    tags-ignore:
+      - 'latest'
   workflow_dispatch:
 
 permissions:
@@ -20,39 +21,53 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Setup Java JDK 17 (Required by Capacitor 6 / Android Gradle)
+      - name: Setup Java JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Capacitor & Sync Web App into Android Project
-        run: |
-          npm install
-          node scripts/sync-web-to-www.mjs
-          npx cap add android
-          cp -r android-res/* android/app/src/main/res/
-          npx cap sync android
-
       - name: Build & Sign Installable Release APK (FitPulseHK.apk)
         run: |
+          set -euo pipefail
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          export ANDROID_SDK_ROOT="$SDK_DIR"
+          export ANDROID_HOME="$SDK_DIR"
+
+          CAP_FILE=$(find . -maxdepth 3 -name "capacitor.config.json" -not -path "*/node_modules/*" | head -n 1)
+          if [ -z "$CAP_FILE" ]; then
+            echo "::error::找不到 capacitor.config.json，請確認已將解壓後的檔案（package.json、capacitor.config.json、index.html 等）上載至儲存庫。"
+            exit 1
+          fi
+          PROJECT_DIR=$(cd "$(dirname "$CAP_FILE")" && pwd)
+          echo "Using project directory: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+
+          npm install --no-audit --no-fund
+          node scripts/sync-web-to-www.mjs
+          rm -rf android
+          npx cap add android
+          printf "sdk.dir=%s\n" "$SDK_DIR" > android/local.properties
+          if [ -d android-res ]; then
+            cp -r android-res/* android/app/src/main/res/
+          fi
+          npx cap sync android
+
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew assembleRelease --no-daemon
+
           UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
-          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          BUILD_TOOLS_DIR=$(ls -d "$SDK_DIR/build-tools/"* | sort -V | tail -n 1)
           "$BUILD_TOOLS_DIR/zipalign" -v -p 4 "$UNSIGNED_APK" app-aligned.apk
           "$BUILD_TOOLS_DIR/apksigner" sign \
-            --ks ../android-signing/fitpulse-circle.keystore \
+            --ks "$PROJECT_DIR/android-signing/fitpulse-circle.keystore" \
             --ks-key-alias fitpulse_hk \
             --ks-pass pass:fitpulse2026 \
             --key-pass pass:fitpulse2026 \
-            --out ../FitPulseHK.apk \
+            --out "$GITHUB_WORKSPACE/FitPulseHK.apk" \
             app-aligned.apk
-          "$BUILD_TOOLS_DIR/apksigner" verify ../FitPulseHK.apk
+          "$BUILD_TOOLS_DIR/apksigner" verify "$GITHUB_WORKSPACE/FitPulseHK.apk"
 
       - name: Upload FitPulseHK.apk to Actions Artifacts
         uses: actions/upload-artifact@v4
@@ -61,10 +76,15 @@ jobs:
           path: FitPulseHK.apk
 
       - name: Publish FitPulseHK.apk to GitHub Releases (latest)
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: "健身記錄台 FitPulse HK (最新 Android 安裝檔)"
-          body: "自動編譯簽名版 Android 原生 App（FitPulseHK.apk）。下載後直接於 Android / 華為手機開啟即可安裝；日後更新可直接覆蓋安裝而不會洗走手機內的訓練紀錄。"
-          files: FitPulseHK.apk
-          prerelease: false
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TITLE="健身記錄台 FitPulse HK (最新 Android 安裝檔)"
+          NOTES="自動編譯簽名版 Android 原生 App（FitPulseHK.apk）。下載後直接於 Android 或華為手機開啟即可安裝；日後更新可直接覆蓋安裝而不會洗走手機內的訓練紀錄。"
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest FitPulseHK.apk --clobber
+            gh release edit latest --title "$TITLE" --notes "$NOTES" --prerelease=false --latest
+          else
+            gh release create latest FitPulseHK.apk --target "${{ github.sha }}" --title "$TITLE" --notes "$NOTES" --latest
+          fi
