@@ -1,0 +1,70 @@
+name: Build Signed Android APK (FitPulse HK)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java JDK 17 (Required by Capacitor 6 / Android Gradle)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Capacitor & Sync Web App into Android Project
+        run: |
+          npm install
+          node scripts/sync-web-to-www.mjs
+          npx cap add android
+          cp -r android-res/* android/app/src/main/res/
+          npx cap sync android
+
+      - name: Build & Sign Installable Release APK (FitPulseHK.apk)
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+          UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          "$BUILD_TOOLS_DIR/zipalign" -v -p 4 "$UNSIGNED_APK" app-aligned.apk
+          "$BUILD_TOOLS_DIR/apksigner" sign \
+            --ks ../android-signing/fitpulse-circle.keystore \
+            --ks-key-alias fitpulse_hk \
+            --ks-pass pass:fitpulse2026 \
+            --key-pass pass:fitpulse2026 \
+            --out ../FitPulseHK.apk \
+            app-aligned.apk
+          "$BUILD_TOOLS_DIR/apksigner" verify ../FitPulseHK.apk
+
+      - name: Upload FitPulseHK.apk to Actions Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: FitPulseHK-Android-APK
+          path: FitPulseHK.apk
+
+      - name: Publish FitPulseHK.apk to GitHub Releases (latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: "健身記錄台 FitPulse HK (最新 Android 安裝檔)"
+          body: "自動編譯簽名版 Android 原生 App（FitPulseHK.apk）。下載後直接於 Android / 華為手機開啟即可安裝；日後更新可直接覆蓋安裝而不會洗走手機內的訓練紀錄。"
+          files: FitPulseHK.apk
+          prerelease: false

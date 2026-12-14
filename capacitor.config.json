@@ -1,0 +1,12 @@
+{
+  "appId": "hk.fitpulse.tracker",
+  "appName": "健身記錄台",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#F1F4F0",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
