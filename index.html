@@ -10676,17 +10676,13 @@
           if (manCl) manCl.setAttribute('href', '.' + '/manifest.webmanifest');
 
           let outHtml = cloneDoc.outerHTML;
-          if (outHtml.indexOf('serviceWorker.register') === -1) {
+          const closeBodyTag = '</bo' + 'dy>';
+          const swCallStr = 'navigator.serviceWorker.' + 'register';
+          const lastBodyIdx = outHtml.lastIndexOf(closeBodyTag);
+          if (lastBodyIdx !== -1 && outHtml.lastIndexOf(swCallStr) < outHtml.lastIndexOf('initFitPulseApp();')) {
             const swPath = '.' + '/sw.js';
-            const swTag = '  <scr' + 'ipt>\n    if (\'serviceWorker\' in navigator && /^https?:$/i.test(window.location.protocol)) {\n      window.addEventListener(\'load\', function () {\n        navigator.serviceWorker.register(\'' + swPath + '\').catch(function () {});\n      });\n    }\n  </scr' + 'ipt>\n  <script>
-    if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
-      });
-    }
-  </script>
-</body>';
-            outHtml = outHtml.replace('</body>', swTag);
+            const swTag = '  <scr' + 'ipt>\n    if (\'serviceWorker\' in navigator && /^https?:$/i.test(window.location.protocol)) {\n      window.addEventListener(\'load\', function () {\n        navigator.serviceWorker.register(\'' + swPath + '\').catch(function () {});\n      });\n    }\n  </scr' + 'ipt>\n' + closeBodyTag;
+            outHtml = outHtml.slice(0, lastBodyIdx) + swTag + outHtml.slice(lastBodyIdx + closeBodyTag.length);
           }
 
           const serialized = '<!DOCTYPE html>\n' + outHtml;
@@ -12265,6 +12261,13 @@
         initFitPulseApp();
       }
     })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
   </script>
 </body>
 </html>
