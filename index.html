@@ -1191,6 +1191,7 @@
       <div class="brand-identity">
         <h1 class="app-title">健身記錄台</h1>
         <span class="badge-accent" id="hero-week-badge">0 / 2 課</span>
+        <span class="stat-chip num-font" id="hero-today-badge" title="跟隨手機系統真實日期自動更新">今日</span>
       </div>
 
       <div class="flex-row-wrap" style="gap:5px;">
@@ -1506,9 +1507,10 @@
             <div class="stack-md">
           <div class="flex-between">
             <h2 class="sec-title">訓練記錄</h2>
-            <div class="flex-row-wrap">
+            <div class="flex-row-wrap" style="gap:6px;">
               <label for="logger-date" class="kpi-label">日期：</label>
               <input id="logger-date" type="date" class="clean-input num-font" style="width:auto;min-height:1.95rem;padding:0.15rem 0.6rem;" />
+              <button type="button" id="btn-logger-today" class="pill-btn pill-sm active" style="padding:4px 10px;">今日</button>
             </div>
           </div>
 
@@ -1666,6 +1668,7 @@
           <div>
             <span class="field-label">2. 訓練場地</span>
             <div class="flex-row-wrap" id="venue-pills">
+              <button type="button" data-set-venue="hammer_gym" class="venue-pill pill-btn">Hammer Strength 健身室（掛片分動機為主）</button>
               <button type="button" data-set-venue="full_gym" class="venue-pill pill-btn active">康文署 / 24小時健身室（大機齊全）</button>
               <button type="button" data-set-venue="clubhouse" class="venue-pill pill-btn">屋苑會所（Cable 機 + 啞鈴 + 推腿機）</button>
               <button type="button" data-set-venue="home_db" class="venue-pill pill-btn">屋企自操（啞鈴 + 健身凳 / 徒手）</button>
@@ -1963,11 +1966,12 @@
           <div>
             <h2 class="sec-title">器械與動作教學</h2>
           </div>
-          <input id="machine-search-input" type="text" placeholder="搵器械或部位（例：推胸、背、大髀、寒背）" class="clean-input" style="max-width:290px;" />
+          <input id="machine-search-input" type="text" placeholder="搵器械或部位（例：Hammer、掛片、推胸、背）" class="clean-input" style="max-width:290px;" />
         </div>
 
         <div id="machine-category-pills" class="mob-scroll-strip flex-row-wrap">
           <button type="button" id="mcat-all-btn" data-mcat="all" class="mcat-btn pill-btn pill-sm active">全部器械 (16)</button>
+          <button type="button" id="mcat-hammer-btn" data-mcat="hammer" class="mcat-btn pill-btn pill-sm">Hammer Strength 專區 (6)</button>
           <button type="button" data-mcat="cardio" class="mcat-btn pill-btn pill-sm">帶氧心肺（Zone 2 / 間歇）</button>
           <button type="button" data-mcat="nodb_machine" class="mcat-btn pill-btn pill-sm">固定大機（免啞鈴）</button>
           <button type="button" data-mcat="bodyweight" class="mcat-btn pill-btn pill-sm">純徒手（零器材）</button>
@@ -2072,7 +2076,7 @@
 
       <div class="grid-2">
         <div class="note-box">
-          <div class="note-title" style="color:var(--c3);">1. 坐低第一步：校啱黃色掣位置</div>
+          <div id="modal-sec1-heading" class="note-title" style="color:var(--c3);">1. 坐低第一步：校啱黃色掣位置</div>
           <ul id="modal-setup-list" style="padding-left:18px;font-size:var(--fs-xs);color:var(--text);line-height:1.65;"></ul>
         </div>
         <div class="note-box">
@@ -2315,6 +2319,14 @@
         </div>
         <p style="font-size:var(--fs-xs);color:var(--muted);line-height:1.6;">一鍵複製乾淨邀請連結傳入 WhatsApp / Signal 群組（自動剔除任何個人同步參數）。<strong>每位朋友安裝後，所有訓練紀錄及身體參數只會獨立儲存在佢自己部手機內，絕對唔會互相看到或混淆。</strong></p>
       </div>
+
+      <div class="note-box stack-md">
+        <div class="flex-between" style="gap:8px;">
+          <div class="note-title" style="margin-bottom:0;color:var(--accent);">4. iMac / 電腦免解壓下載 GitHub 升級檔</div>
+          <button type="button" id="btn-direct-download-github-index" class="pill-btn pill-sm pill-btn-good">直接下載新版 index.html（免解壓）</button>
+        </div>
+        <p style="font-size:var(--fs-xs);color:var(--muted);line-height:1.55;">直接將單一 <code>index.html</code> 存落電腦 Downloads 資料夾（無需解壓縮），拖入你嘅 GitHub 儲存庫覆蓋舊檔即可自動更新網頁及重新打包 <code>FitPulseHK.apk</code>。</p>
+      </div>
     </div>
   </div>
 
@@ -2379,10 +2391,17 @@
 
       const STORAGE_KEY = 'fitpulse_hk_v1';
       const THEME_STORAGE_KEY = 'fitpulse_studio_ui_prefs_v1';
-      const TODAY_ANCHOR = (function () {
+      function getTodayYMD() {
         const d = new Date();
         return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-      })();
+      }
+      function formatTodayDisplayChip() {
+        const d = new Date();
+        const wk = ['日', '一', '二', '三', '四', '五', '六'][d.getDay()];
+        return (d.getMonth() + 1) + '月' + d.getDate() + '日（' + wk + '）';
+      }
+      let TODAY_ANCHOR = getTodayYMD();
+      let userPickedCustomDateThisSession = false;
 
       // ==================== 1. STUDIO UI DESIGN TOKENS & PRESETS ====================
       const DEFAULT_PALETTE_ID = 'nordic-sage';
@@ -2979,7 +2998,7 @@
             defaultWeightFemale: 0,
             isCardio: true,
             defaultMins: 30,
-            svgType: 'cardio_incline',
+            svgType: 'treadmill_run_svg',
             setup: [
               '上機先夾好紅色安全夾，雙腳企喺兩邊防滑邊條先按 Start，等跑帶慢速轉動先踏上去。',
               '將坡度（Incline）調至 1.0%–1.5%：運動科學實測 1% 微斜最接近戶外平路空氣阻力，亦能減輕膝關節垂直撞擊。',
@@ -3007,7 +3026,7 @@
             defaultWeightFemale: 0,
             isCardio: true,
             defaultMins: 30,
-            svgType: 'cardio_incline',
+            svgType: 'elliptical_svg',
             setup: [
               '手扶固定扶手先踏上較低嗰邊腳踏，企穩後雙腳平貼踏板內側。',
               '阻力（Level / Resistance）建議調至 5–8 格中等阻力，避免 1 格空轉靠慣性飛輪帶腳。'
@@ -3032,7 +3051,7 @@
             defaultWeightFemale: 0,
             isCardio: true,
             defaultMins: 20,
-            svgType: 'cardio_incline',
+            svgType: 'stairmaster_svg',
             setup: [
               '扶穩扶手踏上樓梯機，扣好安全掣；新手速度建議由 Level 4–6 穩步開始，毋須貪快。',
               '手指輕觸兩側扶手只作平衡，切勿將上半身重量死壓喺扶手上。'
@@ -3056,7 +3075,7 @@
             venues: ['full_gym', 'clubhouse'],
             defaultWeightMale: 25,
             defaultWeightFemale: 15,
-            svgType: 'knee_curl',
+            svgType: 'lying_curl_svg',
             setup: [
               '趴上斜墊前先校腳腕圓筒墊距離：趴低時膝頭剛好露出墊邊少少對正轉軸，圓筒墊貼喺腳踭對上（阿基里斯腱上方）。',
               '雙手握穩前方扶手，收緊肚腩令盆骨（恥骨位置）全程貼實躺墊。'
@@ -3079,7 +3098,7 @@
             venues: ['full_gym', 'clubhouse'],
             defaultWeightMale: 12.5,
             defaultWeightFemale: 5,
-            svgType: 'fly_arc',
+            svgType: 'cable_fly_svg',
             setup: [
               '將雙邊龍門架滑輪校至約膊頭高度，兩邊扣上單手 D 型手柄（注意左右鐵餅格數一致）。',
               '雙手握柄企喺龍門架正中間，一腳前一腳後成弓箭步踩穩，上身微微前傾 10° 挺胸沉肩。'
@@ -3102,7 +3121,7 @@
             venues: ['full_gym'],
             defaultWeightMale: 25,
             defaultWeightFemale: 35,
-            svgType: 'vert_pull',
+            svgType: 'assisted_pullup_svg',
             setup: [
               '注意呢部機鐵餅插得「越重代表輔助托力越大、動作越輕鬆」！新手建議先插體重約 40%–60% 嘅輔助重量。',
               '踩上腳踏先雙手握頂桿（對握或比肩略闊正握），再將雙膝穩陣跪上輔助軟墊。'
@@ -3125,7 +3144,7 @@
             venues: ['full_gym', 'clubhouse'],
             defaultWeightMale: 0,
             defaultWeightFemale: 0,
-            svgType: 'bw_bridge',
+            svgType: 'roman_chair_svg',
             setup: [
               '【關鍵高度】校大髀軟墊高度，令軟墊頂端剛好喺「盆骨髖關節摺位對落少少」（如果太高頂住肚腩就屈唔到髖，會變成傷腰）。',
               '雙腳後踭卡穩腳踏，腳尖可微微向外 15° 更易激活臀大肌，雙手交叉抱胸（進階可抱一塊 5–10 kg 鐵餅）。'
@@ -3148,7 +3167,7 @@
             venues: ['full_gym', 'clubhouse'],
             defaultWeightMale: 30,
             defaultWeightFemale: 15,
-            svgType: 'horiz_push',
+            svgType: 'smith_press_svg',
             setup: [
               '先校好兩邊底部「紅色／黃色安全擋塊（Safety Stops）」高度，萬一唔夠力放低都有擋塊托住支槓。',
               '【推胸替代】放一張平凳或 30° 上斜凳喺正中，躺下時支槓剛好對正下胸乳線；【推腿替代】企直將槓放喺斜方肌肉墊上（勿壓頸骨），雙腳比肩略闊並向前踏出半隻腳掌。'
@@ -3160,35 +3179,699 @@
             mistakes: [
               '做史密夫深蹲時雙腳企喺支槓正下方太貼後，容易令膝頭壓力過大（雙腳微向前踏半步即順暢護膝）。'
             ]
+          },
+          {
+            id: 'hs_iso_row',
+            name: 'Hammer Strength 掛片式分動坐姿划船機 (HS Iso-Lateral Row)',
+            category: 'back',
+            isHammer: true,
+            equipKind: 'hammer_plate',
+            pattern: 'Hammer Strength · 水平拉背（IL-ROW）',
+            primaryMuscles: '中背（菱形肌、中下斜方肌）、背闊肌',
+            secondaryMuscles: '後膊（後三角肌）、二頭肌（胸墊托實零腰椎壓力）',
+            venues: ['hammer_gym', 'full_gym'],
+            defaultWeightMale: 20,
+            defaultWeightFemale: 10,
+            svgType: 'hs_iso_row_svg',
+            setup: [
+              '空桿與入餅計重：此機每邊空桿起步阻力為 5.4 kg（12 lbs）；左右兩邊前方活動掛桿須入相同重量奧林匹克鐵餅（建議記錄「左右兩邊鐵餅總重量 kg」，如每邊掛 10kg 餅即記 20kg）。',
+              '座位高低與胸墊：拉起座椅調校高度，令坐低時「下胸至胸口正中」穩陣貼實加長胸墊，雙腳踩實下方防滑踏板固定下半身。',
+              '多角度握把選擇：捉垂直「對握手柄（手心相對）」手肘貼身拉最集中背闊肌；捉上方「橫柄（手心向下）」手肘微開約 45° 則重點操厚中上背與後膊。'
+            ],
+            cues: [
+              '挺胸沉肩，呼氣雙手同步（或單手輪流）將手柄拉向肋骨兩側，想像兩塊肩胛骨向脊柱中間夾實停 1 秒。',
+              '由於左右機械臂完全獨立分動（Iso-Lateral），較弱一邊唔會靠強邊借力，拉嗰陣留意左右速度與幅度對稱。',
+              '吸氣用 2 至 3 秒控制慢放還原，直至背闊肌有充分拉長感，胸口全程貼住胸墊唔離開。'
+            ],
+            mistakes: [
+              '入太重搞到每吓拉到尾成個心口彈離胸墊向後仰，變咗用下背猛扯借力。',
+              '座位校得太低令拉動軌跡貼近頸部，搞到聳起晒膊頭淨係斜方肌上束痠緊。'
+            ]
+          },
+          {
+            id: 'hs_iso_pulldown',
+            name: 'Hammer Strength 掛片式分動前拉下拉機 (HS Iso-Lateral Front Lat Pulldown)',
+            category: 'back',
+            isHammer: true,
+            equipKind: 'hammer_plate',
+            pattern: 'Hammer Strength · 向下拉背（IL-PD）',
+            primaryMuscles: '背闊肌中下段（雕塑倒三角背闊線條）',
+            secondaryMuscles: '大圓肌、中下斜方肌、二頭肌',
+            venues: ['hammer_gym', 'full_gym'],
+            defaultWeightMale: 30,
+            defaultWeightFemale: 15,
+            svgType: 'hs_iso_pulldown_svg',
+            setup: [
+              '分清入餅桿與空桿重：每邊空桿起步約 0.5 kg（1 lb）；鐵餅要掛喺「中間活動臂向後伸出嗰兩支工作桿」（機架兩側固定嗰 6 支短桿只係擺放備用餅）。',
+              '面向胸墊坐法（與傳統威也機相反）：先校座位及大髀壓墊高度，企起身雙手用「反手／微斜對握（手心朝向自己）」捉穩上方彎柄。',
+              '拉住手柄順勢「面向胸墊」坐低，將大髀穩陣卡入壓墊下方，雙腳踩實地面，心口輕貼前墊固定軀幹。'
+            ],
+            cues: [
+              '先做「沉肩」將肩胛骨向下壓離耳仔，呼氣用手肘帶動沿自然弧線向下、向身旁肋骨方向拉落。',
+              '拉到最低點時手肘貼近身側、背闊肌下段強烈收縮停半秒，亦可單手輪流拉並用另一隻手扶穩胸墊架專注單側背闊肌。',
+              '吸氣用 2 秒慢放返上去至手臂微伸展、背肌拉開，切勿一鬆手任由鐵餅撞底。'
+            ],
+            mistakes: [
+              '誤用闊距正手死握或無壓實大髀墊，拉重少少成個人浮起離開張凳。',
+              '心口離開胸墊大幅向後拗腰借力，削弱咗此機獨有嘅弧線孤立背闊肌優勢。'
+            ]
+          },
+          {
+            id: 'hs_iso_high_row',
+            name: 'Hammer Strength 掛片式分動高位斜拉機 (HS Iso-Lateral High Row)',
+            category: 'back',
+            isHammer: true,
+            equipKind: 'hammer_plate',
+            pattern: 'Hammer Strength · 高位斜拉背（IL-HR）',
+            primaryMuscles: '上中背（菱形肌、中下斜方肌）、背闊肌上段',
+            secondaryMuscles: '後膊（三角肌後束）、二頭肌（改善寒背極佳）',
+            venues: ['hammer_gym', 'full_gym'],
+            defaultWeightMale: 30,
+            defaultWeightFemale: 15,
+            svgType: 'hs_iso_high_row_svg',
+            setup: [
+              '空桿與入餅位置：每邊空桿起步約 0.9 kg（2 lbs）；將相同重量鐵餅掛上後方兩支活動工作桿（機架下方 4 支為儲餅桿）。',
+              '校位與握柄：面向胸墊先校好座位與大髀壓墊，起身雙手以「固定正手（手背向上）」握住前上方 U 形高柄，再坐低將大髀鎖入壓墊下。',
+              '單手訓練隱藏設計：大髀壓墊前方支直立手柄除咗用嚟校高低，做單臂斜拉時仲可以俾非訓練手捉實穩定身體。'
+            ],
+            cues: [
+              '胸口貼穩前墊，呼氣以約 45° 斜向後下方路徑將手肘拉向身後兩側，兼具下拉與划船雙重優點。',
+              '拉到底時集中感受上背兩塊肩胛骨夾緊同後膊發力，停頓半秒。',
+              '吸氣慢放 2 秒順住機械臂自然外展弧線向上伸展上背肌群。'
+            ],
+            mistakes: [
+              '手腕過度屈曲死勾手柄，搞到前臂痠痛快過背肌發力（保持手腕與前臂成一直線）。',
+              '放返上去時過快失控拉扯肩關節。'
+            ]
+          },
+          {
+            id: 'hs_iso_chest_press',
+            name: 'Hammer Strength 掛片式分動推胸機 (HS Iso-Lateral Bench / Incline Press)',
+            category: 'chest',
+            isHammer: true,
+            equipKind: 'hammer_plate',
+            pattern: 'Hammer Strength · 分動推胸（IL-BP / IL-IP）',
+            primaryMuscles: '胸大肌中段與上胸鎖骨束（自然內收夾胸弧線）',
+            secondaryMuscles: '前膊（前三角肌）、手臂三頭肌',
+            venues: ['hammer_gym', 'full_gym'],
+            defaultWeightMale: 30,
+            defaultWeightFemale: 10,
+            svgType: 'hs_iso_chest_svg',
+            setup: [
+              '空桿與入餅計重：平胸機每邊空桿約 3.2 kg（上斜機約 3.6 kg）；左右兩邊下方掛餅桿入相同重量鐵餅（記錄兩邊鐵餅總重量 kg 最直觀）。',
+              '座椅高度黃金準則：坐低貼實椅背時，平胸機手柄應對正「乳線中下胸位置」；上斜推胸機手柄則對正「鎖骨對落上胸位置」（切忌校太低變推頸口）。',
+              '收緊肩胛骨向後向下貼實靠墊，雙腳平踩地面撐穩。'
+            ],
+            cues: [
+              '呼氣雙手向前上方推出，機械臂會沿人體工學「自然向中線微收攏（Converging Arc）」，比直軌機更能擠壓胸肌內側且無需保護員。',
+              '推到最前時手肘保持微曲唔鎖死，膊頭全程沉低貼住椅背唔好向前聳出。',
+              '吸氣用 2 秒慢放還原至大臂略低於軀幹平面、胸口微拉開即可推下一吓。'
+            ],
+            mistakes: [
+              '推到尾兩邊膊頭離墊向前送晒出去，將胸肌張力轉移晒去前膊關節。',
+              '左右兩邊唔同步亂推或臀部離凳拱腰借力。'
+            ]
+          },
+          {
+            id: 'hs_iso_shoulder_press',
+            name: 'Hammer Strength 掛片式分動坐姿推肩機 (HS Iso-Lateral Shoulder Press)',
+            category: 'shoulders',
+            isHammer: true,
+            equipKind: 'hammer_plate',
+            pattern: 'Hammer Strength · 分動推肩（IL-SP）',
+            primaryMuscles: '前膊、中膊（三角肌前束與中束）',
+            secondaryMuscles: '三頭肌、上胸鎖骨束（40° 微斜靠背護腰）',
+            venues: ['hammer_gym', 'full_gym'],
+            defaultWeightMale: 15,
+            defaultWeightFemale: 5,
+            svgType: 'hs_iso_shoulder_svg',
+            setup: [
+              '空桿與入餅計重：此機每邊空桿起步為 4.5 kg（10 lbs）；初學切勿一上機就掛大餅，可先由空桿或每邊 2.5kg–5kg 細餅試起。',
+              '校座位高低：坐低上背貼實 40° 微斜靠背時，手柄起始位剛好喺「耳仔至下巴高度」（唔好低過膊頭太多費事起動夾傷肩峰）。',
+              '雙握把揀選：肩關節較緊或新手優先捉「內側對握柄（手心相對）」最護肩；想更強調中膊闊度可捉「外側正手柄」。'
+            ],
+            cues: [
+              '收緊腹核心令下背自然貼穩斜墊，呼氣雙手沿內收弧線穩推向頭頂上方。',
+              '推到頂手肘保留微曲唔鎖死，前臂全程維持在手柄正下方垂直發力。',
+              '吸氣用 2 秒有控制慢放落到耳仔水平即推下一吓，保持三角肌持續張力。'
+            ],
+            mistakes: [
+              '入餅太重搞到成個人拗晒下腰、心口朝天借上胸死頂（失去斜靠背護腰作用）。',
+              '放落去嗰陣過快撞底震親肩關節。'
+            ]
+          },
+          {
+            id: 'hs_linear_leg_press',
+            name: 'Hammer Strength 掛片式 45° 斜推腿機 (HS Linear Leg Press)',
+            category: 'legs',
+            isHammer: true,
+            equipKind: 'hammer_plate',
+            pattern: 'Hammer Strength · 45° 斜推腿（HSLLP）',
+            primaryMuscles: '大髀前側（股四頭肌）、臀大肌',
+            secondaryMuscles: '大髀後肌（雙腳踩高偏臀後肌 · 踩中偏四頭肌）',
+            venues: ['hammer_gym', 'full_gym'],
+            defaultWeightMale: 40,
+            defaultWeightFemale: 20,
+            svgType: 'hs_linear_leg_svg',
+            setup: [
+              '空架重與安全擋位：未入餅前斜滑架本身已有 53 kg（118 lbs）起步阻力！上機前先確認導軌底部「安全限位插銷（ROM Stop）」已插好作最後防線，再喺左右兩側長桿掛上相同重量大餅（記錄所加鐵餅總重量 kg）。',
+              '坐姿與腳位：臀部與下背深貼斜椅墊，雙腳與肩同寬踩喺超大防滑踏板中間（腳尖微朝外 10°–15°；想更食臀部與後腿可踩高少少）。',
+              '解開雙邊翻扣安全掣：先用腳微微推起踏板卸開卡位，雙手將臀部兩側「安全扣手掣向外翻開（Flip-out）」，再握實扶手固定盆骨。'
+            ],
+            cues: [
+              '吸氣用 2 至 3 秒慢慢屈膝放低踏板至膝角約 90°（以尾龍骨與下腰完全貼實椅墊唔捲起為準），膝頭對準腳尖方向唔內夾。',
+              '呼氣用全腳掌偏腳踭發力穩推上去，推到頂時「膝頭絕對唔可以啪直鎖死」，必須保留少少微曲由肌肉承重！',
+              '完成最後一吓推到頂後，務必先將兩邊安全扣手掣「向內翻入扣實（Flip-in）」，慢慢放低確認卡穩槽位先好鬆腳落機。'
+            ],
+            mistakes: [
+              '推到最高點啪直鎖死膝關節（大重量斜推腿鎖死膝頭極危險，必留微曲）。',
+              '貪深放到屁股同下腰捲起離開靠墊，令腰椎承受巨大剪切力；或未扣實兩邊安全手掣就鬆腳。'
+            ]
           }
         );
 
       const EXTRA_EXERCISES = [
-        { id: 'leg_press_high', name: '坐姿推腿機—雙腳踩高偏臀後肌 (High-Foot Leg Press)', pattern: '臀部與大髀後側（免啞鈴）', machineRef: 'leg_press', defaultWeightMale: 65, defaultWeightFemale: 35 },
-        { id: 'pec_deck_rear', name: '蝴蝶機反向後肩飛鳥 (Reverse Pec Deck)', pattern: '後膊與改善圓肩（免啞鈴）', machineRef: 'pec_deck', defaultWeightMale: 20, defaultWeightFemale: 10 },
-        { id: 'smith_bench_press', name: '史密夫機平凳 / 上斜推胸 (Smith Machine Press)', pattern: '推胸器械替代', machineRef: 'smith_machine_compound', defaultWeightMale: 30, defaultWeightFemale: 15 },
-        { id: 'smith_shoulder_press', name: '史密夫機坐姿推肩 (Smith Machine Shoulder Press)', pattern: '推肩器械替代', machineRef: 'smith_machine_compound', defaultWeightMale: 20, defaultWeightFemale: 10 },
-        { id: 'smith_squat', name: '史密夫機護腰深蹲 (Smith Machine Squat)', pattern: '推腿機下肢替代', machineRef: 'smith_machine_compound', defaultWeightMale: 40, defaultWeightFemale: 20 },
-        { id: 'cable_chest_press', name: 'Cable 龍門架站姿 / 坐姿推胸 (Cable Chest Press)', pattern: '推胸器械替代', machineRef: 'cable_chest_fly', defaultWeightMale: 17.5, defaultWeightFemale: 7.5 },
-        { id: 'cable_standing_row', name: 'Cable 龍門架站姿 / 半跪划船 (Standing Cable Row)', pattern: '坐姿划船機替代', machineRef: 'seated_row', defaultWeightMale: 25, defaultWeightFemale: 15 },
-        { id: 'cable_kneeling_pulldown', name: 'Cable 高位跪姿下拉 (Cable Kneeling Pulldown)', pattern: '背闊肌下拉機替代', machineRef: 'lat_pulldown', defaultWeightMale: 25, defaultWeightFemale: 15 },
-        { id: 'cable_rear_delt_fly', name: 'Cable 交叉繩索後肩飛鳥 (Cable Rear Delt Fly)', pattern: '後膊防寒背替代', machineRef: 'cable_face_pull', defaultWeightMale: 7.5, defaultWeightFemale: 5 },
-        { id: 'chest_supported_row', name: '斜凳胸托雙手啞鈴划船 (Chest-Supported DB Row)', pattern: '護腰水平拉背替代', machineRef: 'seated_row', defaultWeightMale: 14, defaultWeightFemale: 6 },
-        { id: 'db_chest_fly', name: '啞鈴平凳飛鳥夾胸 (DB Chest Fly)', pattern: '蝴蝶機夾胸替代', machineRef: 'pec_deck', defaultWeightMale: 10, defaultWeightFemale: 5 },
-        { id: 'db_rear_delt_fly', name: '俯身 / 斜凳啞鈴後肩飛鳥 (DB Rear Delt Fly)', pattern: '面拉 / 反向蝴蝶機替代', machineRef: 'cable_face_pull', defaultWeightMale: 6, defaultWeightFemale: 3 },
-        { id: 'db_lateral_raise', name: '啞鈴側平舉—修飾肩寬 (DB Lateral Raise)', pattern: '推肩機護頸肩替代', machineRef: 'shoulder_press', defaultWeightMale: 7, defaultWeightFemale: 3 },
-        { id: 'db_lunges_stepup', name: '啞鈴分腿蹲 / 踏台登階 (DB Split Squat / Step-up)', pattern: '踢腿機 / 推腿機替代', machineRef: 'db_goblet_rdl', defaultWeightMale: 10, defaultWeightFemale: 5 },
-        { id: 'bw_inverted_row', name: '史密夫低槓 / 單槓反向划船 (Inverted Row)', pattern: '徒手水平拉背替代', machineRef: 'seated_row', defaultWeightMale: 0, defaultWeightFemale: 0 },
-        { id: 'bw_incline_pushup', name: '斜身 / 跪姿掌上壓 (Incline / Knee Push-up)', pattern: '徒手推胸', machineRef: 'bw_pushup_ytw', defaultWeightMale: 0, defaultWeightFemale: 0 },
-        { id: 'bw_ytw_row', name: '俯臥 Y-T-W 拉背 / 毛巾拉背 (Prone Y-T-W)', pattern: '徒手拉背防寒背', machineRef: 'bw_pushup_ytw', defaultWeightMale: 0, defaultWeightFemale: 0 },
-        { id: 'db_bench_press', name: '啞鈴推胸 / 掌上壓 (DB Press / Push-up)', pattern: '推胸動作', machineRef: 'chest_press', defaultWeightMale: 14, defaultWeightFemale: 6 },
-        { id: 'db_one_arm_row', name: '單手啞鈴划船 (One-Arm DB Row)', pattern: '單邊拉背', machineRef: 'seated_row', defaultWeightMale: 16, defaultWeightFemale: 8 },
-        { id: 'db_shoulder_press', name: '坐姿啞鈴推肩 (Seated DB Press)', pattern: '向上推肩', machineRef: 'shoulder_press', defaultWeightMale: 10, defaultWeightFemale: 5 },
-        { id: 'plank_deadbug', name: '平板支撐 / 死蟲式核心 (Plank / Deadbug)', pattern: '收緊肚腩核心', machineRef: 'db_goblet_rdl', defaultWeightMale: 0, defaultWeightFemale: 0 },
-        { id: 'cardio_stationary_bike', name: '室內健身單車—穩態有氧 (Stationary Bike Zone 2)', pattern: '護膝坐姿穩態帶氧', machineRef: 'cardio_bike_hiit', defaultWeightMale: 0, defaultWeightFemale: 0, isCardio: true, defaultMins: 30 },
-        { id: 'cardio_rowing', name: '室內划艇機—全身穩態帶氧 (Rowing Machine)', pattern: '全身八成肌群帶氧', machineRef: 'cardio_bike_hiit', defaultWeightMale: 0, defaultWeightFemale: 0, isCardio: true, defaultMins: 25 },
-        { id: 'cardio_outdoor_run', name: '戶外街跑 / 運動場慢跑或急步行 (Outdoor Run / Walk)', pattern: '戶外零器械有氧心肺', machineRef: 'cardio_treadmill_run', defaultWeightMale: 0, defaultWeightFemale: 0, isCardio: true, defaultMins: 30 }
+        { id: 'leg_press_high', name: '坐姿推腿機—雙腳踩高偏臀後肌 (High-Foot Leg Press)', pattern: '臀部與大髀後側（免啞鈴）', machineRef: 'leg_press_high', defaultWeightMale: 65, defaultWeightFemale: 35 },
+        { id: 'pec_deck_rear', name: '蝴蝶機反向後肩飛鳥 (Reverse Pec Deck)', pattern: '後膊與改善圓肩（免啞鈴）', machineRef: 'pec_deck_rear', defaultWeightMale: 20, defaultWeightFemale: 10 },
+        { id: 'smith_bench_press', name: '史密夫機平凳 / 上斜推胸 (Smith Machine Press)', pattern: '推胸器械替代', machineRef: 'smith_bench_press', defaultWeightMale: 30, defaultWeightFemale: 15 },
+        { id: 'smith_shoulder_press', name: '史密夫機坐姿推肩 (Smith Machine Shoulder Press)', pattern: '推肩器械替代', machineRef: 'smith_shoulder_press', defaultWeightMale: 20, defaultWeightFemale: 10 },
+        { id: 'smith_squat', name: '史密夫機護腰深蹲 (Smith Machine Squat)', pattern: '推腿機下肢替代', machineRef: 'smith_squat', defaultWeightMale: 40, defaultWeightFemale: 20 },
+        { id: 'cable_chest_press', name: 'Cable 龍門架站姿 / 坐姿推胸 (Cable Chest Press)', pattern: '推胸器械替代', machineRef: 'cable_chest_press', defaultWeightMale: 17.5, defaultWeightFemale: 7.5 },
+        { id: 'cable_standing_row', name: 'Cable 龍門架站姿 / 半跪划船 (Standing Cable Row)', pattern: '坐姿划船機替代', machineRef: 'cable_standing_row', defaultWeightMale: 25, defaultWeightFemale: 15 },
+        { id: 'cable_kneeling_pulldown', name: 'Cable 高位跪姿下拉 (Cable Kneeling Pulldown)', pattern: '背闊肌下拉機替代', machineRef: 'cable_kneeling_pulldown', defaultWeightMale: 25, defaultWeightFemale: 15 },
+        { id: 'cable_rear_delt_fly', name: 'Cable 交叉繩索後肩飛鳥 (Cable Rear Delt Fly)', pattern: '後膊防寒背替代', machineRef: 'cable_rear_delt_fly', defaultWeightMale: 7.5, defaultWeightFemale: 5 },
+        { id: 'chest_supported_row', name: '斜凳胸托雙手啞鈴划船 (Chest-Supported DB Row)', pattern: '護腰水平拉背替代', machineRef: 'chest_supported_row', defaultWeightMale: 14, defaultWeightFemale: 6 },
+        { id: 'db_chest_fly', name: '啞鈴平凳飛鳥夾胸 (DB Chest Fly)', pattern: '蝴蝶機夾胸替代', machineRef: 'db_chest_fly', defaultWeightMale: 10, defaultWeightFemale: 5 },
+        { id: 'db_rear_delt_fly', name: '俯身 / 斜凳啞鈴後肩飛鳥 (DB Rear Delt Fly)', pattern: '面拉 / 反向蝴蝶機替代', machineRef: 'db_rear_delt_fly', defaultWeightMale: 6, defaultWeightFemale: 3 },
+        { id: 'db_lateral_raise', name: '啞鈴側平舉—修飾肩寬 (DB Lateral Raise)', pattern: '推肩機護頸肩替代', machineRef: 'db_lateral_raise', defaultWeightMale: 7, defaultWeightFemale: 3 },
+        { id: 'db_lunges_stepup', name: '啞鈴分腿蹲 / 踏台登階 (DB Split Squat / Step-up)', pattern: '踢腿機 / 推腿機替代', machineRef: 'db_lunges_stepup', defaultWeightMale: 10, defaultWeightFemale: 5 },
+        { id: 'bw_inverted_row', name: '史密夫低槓 / 單槓反向划船 (Inverted Row)', pattern: '徒手水平拉背替代', machineRef: 'bw_inverted_row', defaultWeightMale: 0, defaultWeightFemale: 0 },
+        { id: 'bw_incline_pushup', name: '斜身 / 跪姿掌上壓 (Incline / Knee Push-up)', pattern: '徒手推胸', machineRef: 'bw_incline_pushup', defaultWeightMale: 0, defaultWeightFemale: 0 },
+        { id: 'bw_ytw_row', name: '俯臥 Y-T-W 拉背 / 毛巾拉背 (Prone Y-T-W)', pattern: '徒手拉背防寒背', machineRef: 'bw_ytw_row', defaultWeightMale: 0, defaultWeightFemale: 0 },
+        { id: 'db_bench_press', name: '啞鈴推胸 / 掌上壓 (DB Press / Push-up)', pattern: '推胸動作', machineRef: 'db_bench_press', defaultWeightMale: 14, defaultWeightFemale: 6 },
+        { id: 'db_one_arm_row', name: '單手啞鈴划船 (One-Arm DB Row)', pattern: '單邊拉背', machineRef: 'db_one_arm_row', defaultWeightMale: 16, defaultWeightFemale: 8 },
+        { id: 'db_shoulder_press', name: '坐姿啞鈴推肩 (Seated DB Press)', pattern: '向上推肩', machineRef: 'db_shoulder_press', defaultWeightMale: 10, defaultWeightFemale: 5 },
+        { id: 'plank_deadbug', name: '平板支撐 / 死蟲式核心 (Plank / Deadbug)', pattern: '收緊肚腩核心', machineRef: 'plank_deadbug', defaultWeightMale: 0, defaultWeightFemale: 0 },
+        { id: 'cardio_stationary_bike', name: '室內健身單車—穩態有氧 (Stationary Bike Zone 2)', pattern: '護膝坐姿穩態帶氧', machineRef: 'cardio_stationary_bike', defaultWeightMale: 0, defaultWeightFemale: 0, isCardio: true, defaultMins: 30 },
+        { id: 'cardio_rowing', name: '室內划艇機—全身穩態帶氧 (Rowing Machine)', pattern: '全身八成肌群帶氧', machineRef: 'cardio_rowing', defaultWeightMale: 0, defaultWeightFemale: 0, isCardio: true, defaultMins: 25 },
+        { id: 'cardio_outdoor_run', name: '戶外街跑 / 運動場慢跑或急步行 (Outdoor Run / Walk)', pattern: '戶外零器械有氧心肺', machineRef: 'cardio_outdoor_run', defaultWeightMale: 0, defaultWeightFemale: 0, isCardio: true, defaultMins: 30 }
       ];
+
+      // Dedicated Illustrated Tutorials for Every Substitute & Variation (1-to-1 Diagram & Guide Sync!)
+      const TUTORIAL_EXT_DB = [
+        {
+          id: 'leg_press_high',
+          name: '坐姿推腿機—雙腳踩高偏臀後肌 (High-Foot Leg Press)',
+          equipKind: 'machine',
+          pattern: '臀部與大髀後側強化（免啞鈴）',
+          primaryMuscles: '臀大肌、大髀後肌（Hamstring）',
+          secondaryMuscles: '大髀前側（四頭肌）',
+          svgType: 'leg_press_high_svg',
+          setup: [
+            '坐入推腿機貼實下背與臀部，將雙腳「移高至踏板上半部」，雙腳與肩同寬。',
+            '因為腳位踩高咗，屈髖角度加大、屈膝角度減少，能將發力重點由膝頭前側轉移至臀大肌與大髀後肌。'
+          ],
+          cues: [
+            '呼氣重點用「腳踭」發力推開踏板，推到頂膝頭保留微曲唔鎖死。',
+            '吸氣 2 秒慢放至大髀後側與臀部有拉伸感即可推下一吓（毋須放到尾龍骨捲起離墊）。'
+          ],
+          mistakes: [
+            '放得太深令下腰捲起離開靠背，或用前腳掌踮起發力抵銷咗臀後腿效果。'
+          ]
+        },
+        {
+          id: 'pec_deck_rear',
+          name: '蝴蝶機反向後肩飛鳥 (Reverse Pec Deck)',
+          equipKind: 'machine',
+          pattern: '反向坐練後膊 · 拉直圓肩寒背',
+          primaryMuscles: '後膊（後三角肌）、中背菱形肌與中下斜方肌',
+          secondaryMuscles: '肩袖外旋穩定肌群',
+          svgType: 'pec_deck_rear_svg',
+          setup: [
+            '將蝴蝶機左右搖臂黃色插銷校到「最前合攏格數」，校凳高度令手柄與膊頭成水平線。',
+            '「反轉坐」面向椅背，心口貼實椅墊，雙手向前伸直握住內側手柄（手心相對或向下皆可）。'
+          ],
+          cues: [
+            '沉低膊頭唔好聳肩，呼氣用後膊與中背帶動雙手向身後兩側拉開（手肘保持微曲固定角度），到後側停 1 秒。',
+            '吸氣 2 秒控制慢放返前，保持張力唔好令鐵餅撞底。'
+          ],
+          mistakes: [
+            '插太重靠成個人向後仰離開胸墊猛扯，變成用上斜方肌聳肩代償。'
+          ]
+        },
+        {
+          id: 'smith_bench_press',
+          name: '史密夫機平凳 / 上斜推胸 (Smith Machine Press)',
+          equipKind: 'cable_smith',
+          pattern: '坐姿推胸機替代 · 安全導軌推胸',
+          primaryMuscles: '胸大肌中段（平凳）/ 上胸鎖骨段（30° 上斜凳）',
+          secondaryMuscles: '前膊、三頭肌',
+          svgType: 'smith_press_svg',
+          setup: [
+            '拉一張平凳（或 30° 上斜凳）放到史密夫架正中央，先將兩邊「安全擋鈎（Safety Stops）」校至剛好低過胸口一吋作保護。',
+            '躺下調整凳前後位置，令橫槓落下時剛好對正「下胸乳線位置」（切勿對正頸口），雙手握距比肩闊約 1.4 倍。'
+          ],
+          cues: [
+            '微推轉腕解開掛鈎，吸氣 2 秒慢放橫槓至輕觸胸口上方，手肘與身體成約 60°–75° 護肩角。',
+            '呼氣推起至手臂接近伸直（手肘微曲唔鎖死），最後一吓轉腕確認兩邊掛鈎扣實先鬆手。'
+          ],
+          mistakes: [
+            '落槓位置太高對住鎖骨或頸部，令手肘開成 90° T 字夾傷肩峰。'
+          ]
+        },
+        {
+          id: 'smith_shoulder_press',
+          name: '史密夫機坐姿推肩 (Smith Machine Shoulder Press)',
+          equipKind: 'cable_smith',
+          pattern: '坐姿推肩機替代 · 導軌垂直推肩',
+          primaryMuscles: '前膊、中膊（三角肌前中束）',
+          secondaryMuscles: '三頭肌、上胸肌',
+          svgType: 'smith_vpush_svg',
+          setup: [
+            '將可調式健身凳椅背校至 75°–80° 接近垂直，放喺史密夫架內，坐下時橫槓落喺「鼻尖至下巴前方」約 2–3 cm（剛好避開面部）。',
+            '校好兩側安全擋鈎於膊頭高度下方，雙腳踩穩地面、收緊腹肌貼實靠背。'
+          ],
+          cues: [
+            '解鈎後呼氣向上穩推至頭頂（手肘微曲唔鎖死），吸氣 2 秒慢放至下巴／耳垂水平即推下一吓。'
+          ],
+          mistakes: [
+            '將橫槓放去頸後面做「頸後推肩」（極易扭傷肩袖旋轉肌），一定要喺面頰前方上下推！'
+          ]
+        },
+        {
+          id: 'smith_squat',
+          name: '史密夫機護腰深蹲 (Smith Machine Squat)',
+          equipKind: 'cable_smith',
+          pattern: '坐姿推腿機首選替代 · 導軌安全深蹲',
+          primaryMuscles: '大髀前側（股四頭肌）、臀大肌',
+          secondaryMuscles: '大髀後肌、核心肌群',
+          svgType: 'smith_squat_svg',
+          setup: [
+            '先將史密夫架兩邊安全擋塊校至「你蹲到底再低少少」嘅高度保護；將橫槓托喺上背斜方肌肉墊上（唔好壓住頸椎凸骨）。',
+            '雙腳與肩同寬，**比橫槓垂直線向前踏出約半隻腳掌**（因為導軌固定直上直落，企前少少先能保持腰背挺直兼護膝）。'
+          ],
+          cues: [
+            '轉腕解鈎，吸氣屈髖屈膝好似坐向身後矮凳咁蹲至大髀平行地面，膝頭順住腳尖方向。',
+            '呼氣全腳掌踩實地面推起，到頂膝頭留微曲，完成後轉腕扣實掛鈎。'
+          ],
+          mistakes: [
+            '雙腳企得太貼後（完全喺槓正下方）或過份大步靠椅式斜躺，令腰膝受力失衡。'
+          ]
+        },
+        {
+          id: 'cable_chest_press',
+          name: 'Cable 龍門架站姿 / 坐姿推胸 (Cable Chest Press)',
+          equipKind: 'cable_smith',
+          pattern: '坐姿推胸機替代 · 雙邊滑輪推胸',
+          primaryMuscles: '胸大肌、深層核心抗仰穩定',
+          secondaryMuscles: '前膊、三頭肌',
+          svgType: 'cable_press_svg',
+          setup: [
+            '將雙邊龍門架滑輪校至「胸口高度」，扣上單手 D 型手柄（亦可喺中間放一張 75° 靠背凳坐住推更省力）。',
+            '站姿版：雙手握柄背向龍門架向前踏出成前後弓箭步，上身微前傾 15° 穩住重心。'
+          ],
+          cues: [
+            '手肘離身約 60°，呼氣將雙手向胸前正前方推出並微微靠攏（唔使相撞），停半秒收緊胸肌。',
+            '吸氣 2 秒慢放回胸側，手肘去到背部平面即停。'
+          ],
+          mistakes: [
+            '插太重企唔穩被威也向後扯到拗腰，站姿推胸建議揀中等重量或加靠背凳。'
+          ]
+        },
+        {
+          id: 'cable_standing_row',
+          name: 'Cable 龍門架站姿 / 半跪划船 (Standing Cable Row)',
+          equipKind: 'cable_smith',
+          pattern: '坐姿划船機替代 · 繩索水平拉背',
+          primaryMuscles: '中背（菱形肌、中下斜方肌）、背闊肌',
+          secondaryMuscles: '後膊、二頭肌、核心穩定',
+          svgType: 'cable_row_svg',
+          setup: [
+            '將普通 Cable 滑輪校至「心口至肚臍高度」，扣上雙手 V 柄、直桿或麻繩。',
+            '後退一步雙膝微曲企穩（或單膝跪墊更穩陣），挺胸收腹沉低膊頭。'
+          ],
+          cues: [
+            '呼氣手肘貼近身旁向後拉至下胸／肚臍位，夾緊兩塊肩胛骨停 1 秒。',
+            '吸氣 2 秒慢放伸直手臂，全程保持軀幹穩定唔好前後搖晃。'
+          ],
+          mistakes: [
+            '聳起膊頭拉向頸口，或者靠下背向後仰借力猛扯。'
+          ]
+        },
+        {
+          id: 'cable_kneeling_pulldown',
+          name: 'Cable 高位跪姿下拉 (Cable Kneeling Pulldown)',
+          equipKind: 'cable_smith',
+          pattern: '背闊肌下拉機替代 · 會所萬用下拉',
+          primaryMuscles: '背闊肌（倒三角線條）、中下斜方肌',
+          secondaryMuscles: '二頭肌、核心穩定',
+          svgType: 'cable_kneel_pull_svg',
+          setup: [
+            '喺無大髀壓墊嘅綜合 Cable 機將滑輪校到最高，扣上長橫桿、雙手柄或單手 D 柄。',
+            '離機約半步雙膝（或單膝）跪喺軟墊上，臀部微收穩定骨盆，上身微向後傾 10°。'
+          ],
+          cues: [
+            '先沉肩壓低肩胛骨，呼氣將手肘向下壓向肋骨兩側、拉落鎖骨前方停 1 秒。',
+            '吸氣 2 秒慢放至背闊肌完全拉長。'
+          ],
+          mistakes: [
+            '插超過自身體重太多搞到跪唔穩浮起，若重量較大可改做「單手高位跪姿下拉」更集中。'
+          ]
+        },
+        {
+          id: 'cable_rear_delt_fly',
+          name: 'Cable 交叉繩索後肩飛鳥 (Cable Rear Delt Fly)',
+          equipKind: 'cable_smith',
+          pattern: '反向蝴蝶機首選替代 · 精準執寒背',
+          primaryMuscles: '後膊（後三角肌）、中背菱形肌',
+          secondaryMuscles: '肩袖外旋肌群',
+          svgType: 'cable_rear_fly_svg',
+          setup: [
+            '雙邊龍門架滑輪校至「高過膊頭少少（約眼眉位）」，唔使扣大配件（直接握威也尾圓球或單手柄）。',
+            '「左手握右邊威也、右手握左邊威也」喺胸前交叉，企喺龍門架正中後退半步挺胸沉肩。'
+          ],
+          cues: [
+            '手肘微曲固定，呼氣將雙手向兩側後方水平拉開成 T 字，感受後膊與肩胛收緊停 1 秒。',
+            '吸氣 2 秒慢放回胸前交叉位，輕重量（每邊 2.5–7.5 kg）做 12–15 下效果最好。'
+          ],
+          mistakes: [
+            '插太重變成用手臂屈伸（三頭肌發力）或者拗腰向後仰。'
+          ]
+        },
+        {
+          id: 'chest_supported_row',
+          name: '斜凳胸托雙手啞鈴划船 (Chest-Supported DB Row)',
+          equipKind: 'free',
+          pattern: '有胸墊拉背機 100% 等效替代 · 零傷腰拉背',
+          primaryMuscles: '中背（菱形肌、中下斜方肌）、背闊肌',
+          secondaryMuscles: '後膊、二頭肌',
+          svgType: 'cs_db_row_svg',
+          setup: [
+            '將可調式健身凳校至 30°–45° 上斜，雙手各拎一隻啞鈴，心口貼實椅背趴上去、雙腳踩穩地面。',
+            '雙臂自然垂直向下懸吊，因為心口有椅墊托住，下腰完全零壓力、亦無得借力！'
+          ],
+          cues: [
+            '先沉肩，呼氣將手肘貼近身旁向後上方拉起（啞鈴拉向褲袋方向），頂位夾實背脊停 1 秒。',
+            '吸氣 2 秒慢放至手臂自然伸直。'
+          ],
+          mistakes: [
+            '猛抬高下巴仰頭望前令頸椎受壓（視線自然望住椅墊前方地面即可）。'
+          ]
+        },
+        {
+          id: 'db_bench_press',
+          name: '啞鈴平凳推胸 (Dumbbell Bench Press)',
+          equipKind: 'free',
+          pattern: '坐姿推胸機自由重量替代 · 強化胸肌與肩穩定',
+          primaryMuscles: '胸大肌中段',
+          secondaryMuscles: '前膊、三頭肌、肩袖穩定肌',
+          svgType: 'db_bench_svg',
+          setup: [
+            '先坐喺平凳邊將兩隻啞鈴放喺大髀近膝頭位，躺下時順勢提膝將啞鈴「送」上胸口上方（安全唔傷肩）。',
+            '雙腳平踩地面，兩塊肩胛骨微微向後收貼實凳面，手腕挺直。'
+          ],
+          cues: [
+            '手肘與身體成約 45°–60°（啞鈴微呈八字斜握最護肩），吸氣 2 秒慢放到胸口兩側。',
+            '呼氣向上推起至胸口正上方（兩隻啞鈴靠近但唔使大力撞埋），完成後屈膝接住啞鈴坐起身。'
+          ],
+          mistakes: [
+            '做完直接向兩側鬆手將重啞鈴掟落地扯傷胸肩韌帶。'
+          ]
+        },
+        {
+          id: 'db_chest_fly',
+          name: '啞鈴平凳飛鳥夾胸 (Dumbbell Chest Fly)',
+          equipKind: 'free',
+          pattern: '蝴蝶機夾胸啞鈴版替代 · 拉伸雕塑胸線',
+          primaryMuscles: '胸大肌內外側纖維',
+          secondaryMuscles: '前膊',
+          svgType: 'db_fly_svg',
+          setup: [
+            '揀選比啞鈴推胸輕約三至四成嘅啞鈴，平躺喺健身凳上，雙手掌心相對將啞鈴舉喺胸口正上方。',
+            '手肘微曲約 15°–20° 並全程鎖定呢個微曲角度。'
+          ],
+          cues: [
+            '吸氣用 2–3 秒慢慢向兩側打開雙臂（想像打開雙手抱大樹），落到手肘與肩同高、胸口有拉伸感即停。',
+            '呼氣用胸肌發力將雙手沿圓弧合攏回胸口上方（去到離肩闊少少仍保持張力即停，唔使撞埋休息）。'
+          ],
+          mistakes: [
+            '揀太重或放得太低過晒凳面水平，極易拉傷胸大肌肌腱與前肩關節囊。'
+          ]
+        },
+        {
+          id: 'db_one_arm_row',
+          name: '單手扶凳啞鈴划船 (One-Arm Dumbbell Row)',
+          equipKind: 'free',
+          pattern: '坐姿划船機自由重量替代 · 單邊操厚背闊肌',
+          primaryMuscles: '背闊肌、中背菱形肌',
+          secondaryMuscles: '後膊、二頭肌、抗旋轉核心',
+          svgType: 'db_row_svg',
+          setup: [
+            '左手同左膝撐喺平凳上，右腳踩穩地面稍偏後，腰背打平好似一張枱面咁平行地面。',
+            '右手自然垂下握住啞鈴，沉低右膊唔好縮頸。'
+          ],
+          cues: [
+            '呼氣將啞鈴「向後下方弧線拉向自己右邊褲袋／腰際」（唔係直上拉向胸口），到頂停半秒。',
+            '吸氣 2 秒慢放還原，做完指定下數換另一邊手，完美修正左右背力不均。'
+          ],
+          mistakes: [
+            '寒晒背或拉起時猛扭動腰椎借力，記住盆骨同雙肩保持平正。'
+          ]
+        },
+        {
+          id: 'db_shoulder_press',
+          name: '坐姿啞鈴推肩 (Seated Dumbbell Shoulder Press)',
+          equipKind: 'free',
+          pattern: '坐姿推肩機自由重量替代 · 立體肩部推舉',
+          primaryMuscles: '前膊、中膊（三角肌前中束）',
+          secondaryMuscles: '三頭肌、核心軀幹穩定',
+          svgType: 'db_vpush_svg',
+          setup: [
+            '將健身凳靠背調至 75°–80°（比完全 90° 垂直舒服且更護肩），雙手拎啞鈴先放喺大髀，逐隻提膝送上肩旁。',
+            '上背貼實椅背，手肘微向前約 30°（喺肩胛骨平面推最順暢無夾擠）。'
+          ],
+          cues: [
+            '呼氣將啞鈴穩推上頭頂上方（手肘保留微曲、兩鈴唔相撞），吸氣 2 秒慢放回耳仔高度即推下一吓。'
+          ],
+          mistakes: [
+            '揀太重推唔起時靠挺胸拗腰變成「上斜推胸」，容易壓迫下腰椎。'
+          ]
+        },
+        {
+          id: 'db_lateral_raise',
+          name: '啞鈴側平舉—修飾肩寬 (Dumbbell Lateral Raise)',
+          equipKind: 'free',
+          pattern: '推肩機護頸肩替代 · 精準執闊中膊線條',
+          primaryMuscles: '中膊（三角肌中束，令身形更挺拔顯瘦）',
+          secondaryMuscles: '肩袖穩定肌',
+          svgType: 'db_lat_raise_svg',
+          setup: [
+            '揀一對輕啞鈴（男士 4–8 kg、女士 2–4 kg 已非常夠用），雙腳與肩同寬企穩（或坐喺凳邊減少借力）。',
+            '上身微微前傾 5°–10°，手肘微曲固定，啞鈴放喺大髀兩側偏前。'
+          ],
+          cues: [
+            '先沉低膊頭，呼氣想像「將兩隻手向左右遠處牆壁推開」（唔係向上聳肩），舉至手臂平行地面（呈微前 15° V 字）停半秒。',
+            '吸氣 2 秒控制慢放落大髀側面，全程唔好聳起斜方肌。'
+          ],
+          mistakes: [
+            '貪重靠全身前後搖晃「Fing」上去，結果中膊無練到反而條頸同斜方肌勁痠。'
+          ]
+        },
+        {
+          id: 'db_rear_delt_fly',
+          name: '俯身 / 斜凳啞鈴後肩飛鳥 (DB Rear Delt Fly)',
+          equipKind: 'free',
+          pattern: '繩索面拉 / 反向蝴蝶機啞鈴替代 · 改善寒背',
+          primaryMuscles: '後膊（後三角肌）、中下斜方肌',
+          secondaryMuscles: '菱形肌、肩袖外旋肌',
+          svgType: 'db_rear_fly_svg',
+          setup: [
+            '【最穩陣做法】心口趴喺 30°–45° 上斜凳（或坐喺平凳邊上身俯前貼近大髀），雙手拎極輕啞鈴（2–6 kg）垂於下方。',
+            '手肘保持微曲，可試將拇指微微朝外（順便激活肩外旋護肩）。'
+          ],
+          cues: [
+            '沉低膊頭，呼氣用後膊帶動雙臂向兩側平舉打開，到頂停頓 1 秒感受膊頭後側收緊。',
+            '吸氣 2 秒慢放還原，做 12–15 下。'
+          ],
+          mistakes: [
+            '拎太重變成向後夾手肘做划船，搶走咗後三角肌嘅刺激。'
+          ]
+        },
+        {
+          id: 'db_lunges_stepup',
+          name: '啞鈴分腿蹲 / 踏台登階 (DB Split Squat / Step-up)',
+          equipKind: 'free',
+          pattern: '踢腿機 / 推腿機替代 · 強化護膝與單邊平衡',
+          primaryMuscles: '大髀前側（股四頭肌）、臀大肌與臀中肌',
+          secondaryMuscles: '大髀後肌、核心防晃穩定（行山落斜極有幫助）',
+          svgType: 'lunge_stepup_svg',
+          setup: [
+            '雙手自然垂於身旁各拎一隻輕啞鈴（新手亦可純徒手扶住史密夫架或牆邊做）。',
+            '前後腳分開企（雙腳保持肩闊猶如踩喺兩條火車軌上，唔好前後踩同一條線否則易失平衡）。'
+          ],
+          cues: [
+            '上身微前傾約 10°，吸氣垂直屈雙膝向下沉至前大髀接近平行地面（前膝順住第二腳趾方向）。',
+            '呼氣用前腳全腳掌踩實地面推返起身，做完一邊再換腳。'
+          ],
+          mistakes: [
+            '前腳踭浮起離地，或者前膝嚴重向內塌陷（X 型腳）。'
+          ]
+        },
+        {
+          id: 'bw_incline_pushup',
+          name: '斜身 / 跪姿掌上壓 (Incline / Knee Push-up)',
+          equipKind: 'bodyweight',
+          pattern: '零器械推胸替代 · 隨高度自由調校難度',
+          primaryMuscles: '胸大肌、前膊',
+          secondaryMuscles: '三頭肌、深層腹肌抗塌腰核心',
+          svgType: 'incline_pushup_svg',
+          setup: [
+            '喺健身室可將史密夫橫槓校至腰腹高度（喺屋企可扶穩固餐枱、書枱或健身凳邊），雙手握距比肩略闊。',
+            '雙腳向後退令頭、背、臀、腳踭成一直線，夾緊臀部收實肚腩（扶得越高越輕鬆，扶得越低越挑戰）。'
+          ],
+          cues: [
+            '吸氣屈肘慢落至下胸貼近橫槓／凳邊，手肘與身體保持約 45° 箭嘴形護肩。',
+            '呼氣推起至手臂伸直並保持核心收緊。'
+          ],
+          mistakes: [
+            '手肘開成 90° T 字夾肩，或者做到尾段塌腰跌個肚落去傷下背。'
+          ]
+        },
+        {
+          id: 'bw_ytw_row',
+          name: '俯臥 Y-T-W 拉背 / 毛巾拉背 (Prone Y-T-W)',
+          equipKind: 'bodyweight',
+          pattern: '零器械防寒背替代 · 精準激活中下斜方肌',
+          primaryMuscles: '中下斜方肌、菱形肌、後膊',
+          secondaryMuscles: '肩袖外旋肌群、豎脊肌',
+          svgType: 'bw_ytw',
+          setup: [
+            '平趴喺瑜伽墊（或 30° 上斜健身凳）上，額頭輕貼摺好嘅毛巾令頸椎放鬆成直線。',
+            '無須任何負重，手指公朝向天花板。'
+          ],
+          cues: [
+            '依序將雙臂向斜前 45° 舉起成「Y 字」、平開成「T 字」、屈肘向後夾成「W 字」，每個字頂峰停頓 2 秒夾實肩胛骨。',
+            '全程保持沉肩遠離耳仔，每完成 Y+T+W 為 1 下，做 8–10 組循環背脊即刻發熱挺直！'
+          ],
+          mistakes: [
+            '猛仰高下巴抬頭借力，搞到後頸繃緊。'
+          ]
+        },
+        {
+          id: 'bw_inverted_row',
+          name: '史密夫低槓 / 單槓反向划船 (Inverted Bodyweight Row)',
+          equipKind: 'bodyweight',
+          pattern: '坐姿划船機自重替代 · 健身室零插針機操厚背',
+          primaryMuscles: '中背（菱形肌、斜方肌）、背闊肌',
+          secondaryMuscles: '後膊、二頭肌、全身核心剛性',
+          svgType: 'inverted_row_svg',
+          setup: [
+            '將史密夫架橫槓扣實喺「腰至胸口高度」（橫槓越高越輕鬆，越低越吃力），人鑽入槓下仰臥地面。',
+            '雙手比肩略闊握實橫槓，雙腳腳踭著地（新手可「屈膝踩地」減輕三成負重），挺起臀部令身體成一直線。'
+          ],
+          cues: [
+            '沉肩收腹，呼氣手肘向後拉將「下胸貼近橫槓」，夾緊兩塊肩胛骨停 1 秒。',
+            '吸氣 2 秒慢放至手臂伸直，全程屁股唔好跌落嚟。'
+          ],
+          mistakes: [
+            '未扣實史密夫掛鈎就拉，或者只靠伸長下巴去湊近支槓而背肌無收縮。'
+          ]
+        },
+        {
+          id: 'plank_deadbug',
+          name: '平板支撐 / 死蟲式核心 (Plank / Deadbug)',
+          equipKind: 'bodyweight',
+          pattern: '深層腹橫肌核心 · 穩定腰椎收緊肚腩',
+          primaryMuscles: '腹橫肌、腹直肌、腹內外斜肌',
+          secondaryMuscles: '臀肌與骨盆穩定肌群（預防重訓傷腰）',
+          svgType: 'core_plank_svg',
+          setup: [
+            '【死蟲式（最護腰推薦）】仰臥瑜伽墊，雙手垂直舉向天花板、雙腿屈膝 90° 抬起成桌面狀，收腹將下背完全壓貼墊面（腰底唔留空隙）。',
+            '【平板支撐】雙手前臂撐墊，手肘喺膊頭正下方，腳尖踩地夾緊屁股成一直線。'
+          ],
+          cues: [
+            '【死蟲式】呼氣慢慢將「右手＋左腳」同時向地面延伸（離地 5 cm 唔落地），下背全程死貼墊面唔拱起；吸氣收回換「左手＋右腳」交替 10–12 下。',
+            '【平板支撐】自然呼吸唔好憋氣，想像手肘同腳尖向中間拉緊腹肌，維持 30–45 秒高質素張力勝過死撐塌腰 2 分鐘。'
+          ],
+          mistakes: [
+            '平板支撐做到塌腰拗背（一覺得下腰開始痠應即停休息，改做死蟲式更安全精準）。'
+          ]
+        },
+        {
+          id: 'cardio_stationary_bike',
+          name: '室內健身單車—穩態有氧 (Stationary Bike Zone 2)',
+          equipKind: 'cardio',
+          pattern: '純帶氧專項 · 坐姿零膝衝擊穩態消脂',
+          primaryMuscles: '心肺有氧耐力、大髀四頭肌、臀腿血液循環',
+          secondaryMuscles: '零體重撞擊負荷，適合任何體重及恢復日',
+          svgType: 'sbike_zone2_svg',
+          setup: [
+            '企喺單車旁校座墊高度齊自己盆骨髖位：坐上去當腳踏踩到最底（6 點鐘位）時，膝頭應剛好保留 15°–25° 微曲。',
+            '阻力調至中等格數（約 Level 5–7），令踩踏有實在阻力感而唔會雙腳空轉彈跳。'
+          ],
+          cues: [
+            '保持每分鐘約 75–85 轉（RPM）順暢轉速，心率穩定維持喺 Zone 2（最大心率 60–70% · 微喘但講到完整句子）。',
+            '放鬆膊頭同手肘，連續穩踩 25–45 分鐘即可穩定提升線粒體燃脂效率。'
+          ],
+          mistakes: [
+            '座墊校得太低令膝頭每轉一圈都過度屈曲受壓，或座墊太高搞到盆骨左右搖擺。'
+          ]
+        },
+        {
+          id: 'cardio_rowing',
+          name: '室內划艇機—全身穩態帶氧 (Rowing Machine)',
+          equipKind: 'cardio',
+          pattern: '純帶氧專項 · 全身八成肌群參與有氧心肺',
+          primaryMuscles: '心肺攝氧系統、背闊肌、中背、大髀與臀部',
+          secondaryMuscles: '核心肌群與手臂（坐姿零騰空衝擊兼防寒背）',
+          svgType: 'rowing_erg_svg',
+          setup: [
+            '先睇風輪側面風阻擋板（Damper）：調至 **4 至 6 格** 最接近真實水面阻力又護腰（切勿一坐低校 10 格死拉！）。',
+            '綁實腳踏帶（帶位橫過腳掌最闊處），雙手輕鬆握手柄、沉肩挺直腰背。'
+          ],
+          cues: [
+            '記實黃金發力次序：**「1 蹬腿（佔六成力）→ 2 上身微後傾 → 3 手柄拉至下胸肋骨位」**；回程次序相反：**「1 先伸直手 → 2 上身前傾 → 3 最後先屈膝滑前」**。',
+            '維持每分鐘 20–24 槳（SPM）有節奏穩態划行 20–30 分鐘，拉柄快速有力、滑前慢兩拍回氣。'
+          ],
+          mistakes: [
+            '未伸直手就提早屈膝，搞到每次手柄都要「兜過膝頭哥」上下波浪搖晃，或者彎晒腰靠下背猛扯。'
+          ]
+        },
+        {
+          id: 'cardio_outdoor_run',
+          name: '戶外街跑 / 運動場慢跑或急步行 (Outdoor Run / Walk)',
+          equipKind: 'cardio',
+          pattern: '純帶氧專項 · 戶外零器械有氧減壓',
+          primaryMuscles: '心肺有氧系統、下肢肌耐力與全身脂肪代謝',
+          secondaryMuscles: '核心平衡、日照與戶外舒壓效應',
+          svgType: 'outdoor_run_svg',
+          setup: [
+            '揀選運動場泰坦跑道、海濱長廊或平坦緩跑徑，穿著吸震良好跑鞋，先快行或動態轉髖熱身 3–5 分鐘。',
+            '開啟手錶心率監測，無須追求配速快慢，以心率維持喺 Zone 2 有氧區間為準。'
+          ],
+          cues: [
+            '上身挺直微向前傾，保持每分鐘約 170 步輕快細步頻，落腳點喺身體正下方減少煞車衝擊力。',
+            '若當日較疲倦可改用「跑 4 分鐘 ＋ 快行 1 分鐘」交替法，輕鬆完成 30–45 分鐘有氧目標。'
+          ],
+          mistakes: [
+            '一開始衝太快令心率飆過 Zone 4 氣喘如牛，跑唔夠 10 分鐘就頂唔順放棄。'
+          ]
+        }
+      ];
+
+      function getTutorialRecord(exId) {
+        const m = MACHINES_DB.find(function (x) { return x.id === exId; });
+        if (m) return m;
+        const ext = TUTORIAL_EXT_DB.find(function (x) { return x.id === exId; });
+        if (ext) return ext;
+        const ex = EXTRA_EXERCISES.find(function (x) { return x.id === exId; });
+        if (ex && ex.machineRef) {
+          const refM = MACHINES_DB.find(function (x) { return x.id === ex.machineRef; });
+          if (refM) return refM;
+        }
+        return MACHINES_DB[0];
+      }
+
 
       // Dedicated Pure Cardio Day Options (Single-Machine Focus, e.g., Treadmill Only!)
       const PURE_CARDIO_OPTIONS = [
@@ -3216,11 +3899,47 @@
 
       // Biomechanically Audited Equipment Substitution Map (Covers Missing Machines in LCSD / Clubhouse / 24h Gyms)
       const EXERCISE_SUBSTITUTES_MAP = {
+        hs_iso_row: [
+          { id: 'hs_iso_high_row', equipTag: 'Hammer Strength 高拉機', why: '同品牌掛片式 45° 高位斜拉，重點操厚上中背菱形肌與後膊' },
+          { id: 'seated_row', equipTag: '插銷坐姿划船機', why: '免搬鐵餅快速插針調節重量，水平拉背肌群完全一致' },
+          { id: 'cable_standing_row', equipTag: 'Cable 龍門架', why: '滑輪校至胸腹高度站姿或半跪划船，持續繩索張力夾背' },
+          { id: 'chest_supported_row', equipTag: '斜凳 + 啞鈴', why: '心口貼斜凳雙手拉啞鈴，同樣零腰椎壓力' }
+        ],
+        hs_iso_pulldown: [
+          { id: 'hs_iso_high_row', equipTag: 'Hammer Strength 高拉機', why: '同品牌掛片機正手斜拉，同步刺激背闊肌上段與上背厚度' },
+          { id: 'lat_pulldown', equipTag: '威也背闊肌下拉機', why: '傳統長橫桿插銷下拉機，垂直拉背主練肌群一致' },
+          { id: 'assisted_pullup', equipTag: '輔助引體上升機', why: '插重鐵餅托膝輔助引體上升，垂直拉背王牌替代' },
+          { id: 'cable_kneeling_pulldown', equipTag: 'Cable 龍門架', why: '龍門架高位扣手柄跪地拉背，大範圍拉伸背闊肌' }
+        ],
+        hs_iso_high_row: [
+          { id: 'hs_iso_row', equipTag: 'Hammer Strength 划船機', why: '同品牌掛片式胸墊水平划船（IL-ROW），多握把針對背闊與中背' },
+          { id: 'hs_iso_pulldown', equipTag: 'Hammer Strength 前拉機', why: '同品牌掛片式反手前拉（IL-PD），更集中背闊肌中下段' },
+          { id: 'lat_pulldown', equipTag: '威也背闊肌下拉機', why: '插銷式長橫桿下拉，快速完成垂直拉背組數' },
+          { id: 'seated_row', equipTag: '插銷坐姿划船機', why: '插銷式水平拉背強化肩胛後收防寒背' }
+        ],
+        hs_iso_chest_press: [
+          { id: 'chest_press', equipTag: '插銷坐姿推胸機', why: '免搬鐵餅快速插針推胸，適合趕時間或遞減組訓練' },
+          { id: 'smith_bench_press', equipTag: '史密夫機 + 健身凳', why: '固定直軌連安全擋鈎，平凳或上斜推胸穩陣替代' },
+          { id: 'cable_chest_press', equipTag: 'Cable 龍門架', why: '雙邊滑輪站姿或坐姿推胸，全程持續夾胸張力' },
+          { id: 'db_bench_press', equipTag: '啞鈴 + 健身凳', why: '自由重量推胸強化肩關節深層穩定肌' }
+        ],
+        hs_iso_shoulder_press: [
+          { id: 'shoulder_press', equipTag: '插銷坐姿推肩機', why: '插針式固定推肩機，免入餅快速開操前中膊' },
+          { id: 'db_shoulder_press', equipTag: '啞鈴 + 靠背凳', why: '75° 靠背凳坐姿啞鈴推肩，肩峰活動角度最自由' },
+          { id: 'smith_shoulder_press', equipTag: '史密夫機 + 靠背凳', why: '安全路軌坐姿推肩替代' },
+          { id: 'db_lateral_raise', equipTag: '輕啞鈴側平舉', why: '孤立三角肌中束執闊肩線、零頸椎壓迫' }
+        ],
+        hs_linear_leg_press: [
+          { id: 'leg_press', equipTag: '插銷坐姿推腿機', why: '水平插針式推腿機，免搬 20kg 大餅同樣安全練四頭肌與臀部' },
+          { id: 'smith_squat', equipTag: '史密夫機深蹲', why: '雙腳微向前踏半步有安全擋塊保護，下肢多關節主力替代' },
+          { id: 'db_goblet_rdl', equipTag: '啞鈴高腳杯深蹲', why: '心口捧單隻啞鈴深蹲，自然挺直腰背練臀腿' },
+          { id: 'db_lunges_stepup', equipTag: '啞鈴分腿蹲 / 登階', why: '單邊強化大髀與臀中肌護膝穩定' }
+        ],
         chest_press: [
+          { id: 'hs_iso_chest_press', equipTag: 'Hammer Strength 掛片機', why: '掛片式獨立分動推胸（IL-BP / IL-IP），自然內收弧線更食胸肌且唔怕左右大細力' },
           { id: 'smith_bench_press', equipTag: '史密夫機 + 健身凳', why: '固定直軌連安全擋鈎，無坐姿推胸機時最穩陣嘅器械替代' },
           { id: 'cable_chest_press', equipTag: 'Cable 龍門架', why: '會所萬用雙邊滑輪推胸，全程張力穩定且肩胛活動更自由' },
-          { id: 'db_bench_press', equipTag: '啞鈴 + 健身凳', why: '任何有啞鈴區嘅場地即做，同時強化肩關節深層穩定肌' },
-          { id: 'bw_incline_pushup', equipTag: '零器械徒手', why: '扶穩健腹凳或史密夫橫槓做斜身掌上壓，隨時隨地完成推胸組數' }
+          { id: 'db_bench_press', equipTag: '啞鈴 + 健身凳', why: '任何有啞鈴區嘅場地即做，同時強化肩關節深層穩定肌' }
         ],
         pec_deck: [
           { id: 'cable_chest_fly', equipTag: 'Cable 龍門架', why: '最經典蝴蝶機替代，雙邊繩索環抱夾胸對胸肌內側張力更連貫' },
@@ -3235,22 +3954,22 @@
           { id: 'bw_ytw_row', equipTag: '零器械徒手', why: '俯臥或站姿做 Y-T-W 肩胛後收外旋，隨時激活中下斜方肌與後膊' }
         ],
         lat_pulldown: [
+          { id: 'hs_iso_pulldown', equipTag: 'Hammer Strength 前拉機', why: '掛片式分動前拉（IL-PD）：面向胸墊反手弧線下拉，極集中背闊肌中下段且零左右代償' },
+          { id: 'hs_iso_high_row', equipTag: 'Hammer Strength 高拉機', why: '掛片式分動高位斜拉（IL-HR）：正手 45° 斜拉同步操厚上背與背闊肌' },
           { id: 'assisted_pullup', equipTag: '輔助引體上升機', why: '垂直拉背生物力學完全相同，插重鐵餅輔助即可輕鬆拉起自身體重' },
-          { id: 'cable_kneeling_pulldown', equipTag: 'Cable 龍門架', why: '屋苑會所無下拉專機時，喺普通 Cable 高位扣手柄跪地拉效果一流' },
-          { id: 'db_one_arm_row', equipTag: '啞鈴 + 健身凳', why: '無滑輪器械時改用單手扶凳划船，大範圍拉伸並收緊背闊肌' },
-          { id: 'bw_inverted_row', equipTag: '史密夫低槓 / 單槓', why: '調低史密夫橫槓仰臥拉胸口貼槓，純自重強化整個背肌群' }
+          { id: 'cable_kneeling_pulldown', equipTag: 'Cable 龍門架', why: '喺普通 Cable 高位扣手柄跪地拉，大範圍拉伸背闊肌' }
         ],
         seated_row: [
-          { id: 'cable_standing_row', equipTag: 'Cable 龍門架', why: '無獨立坐姿划船機時，將普通龍門架滑輪校至胸腹高度即可站姿／半跪划船' },
-          { id: 'chest_supported_row', equipTag: '上斜凳 + 啞鈴', why: '心口貼住 30°–45° 斜凳雙手拉啞鈴，百分百還原胸墊拉背機嘅護腰感' },
-          { id: 'db_one_arm_row', equipTag: '啞鈴 + 平凳', why: '一手一膝撐平凳單邊拉背，修正左右背肌力不對稱' },
-          { id: 'bw_inverted_row', equipTag: '史密夫低槓 / 徒手', why: '用史密夫架低槓做反向划船（或俯臥 Y-T-W），零插針機照操厚中背' }
+          { id: 'hs_iso_row', equipTag: 'Hammer Strength 划船機', why: '掛片式分動坐姿划船（IL-ROW）：加長胸墊托實零傷腰、多握把兼顧背闊肌與中背厚度' },
+          { id: 'hs_iso_high_row', equipTag: 'Hammer Strength 高拉機', why: '掛片式分動高位斜拉（IL-HR）：針對菱形肌、斜方肌與後膊改善圓肩寒背' },
+          { id: 'cable_standing_row', equipTag: 'Cable 龍門架', why: '將普通龍門架滑輪校至胸腹高度即可站姿／半跪划船' },
+          { id: 'chest_supported_row', equipTag: '上斜凳 + 啞鈴', why: '心口貼住 30°–45° 斜凳雙手拉啞鈴，百分百還原胸墊拉背機嘅護腰感' }
         ],
         shoulder_press: [
+          { id: 'hs_iso_shoulder_press', equipTag: 'Hammer Strength 掛片機', why: '掛片式分動坐姿推肩（IL-SP）：40° 微斜靠背護腰，對握與正手雙握把自然內收推舉' },
           { id: 'db_shoulder_press', equipTag: '啞鈴 + 靠背凳', why: '將健身凳校至 75°–80° 坐姿推啞鈴，對肩峰空間更自然友善' },
           { id: 'smith_shoulder_press', equipTag: '史密夫機 + 靠背凳', why: '固定路軌坐姿推肩，適合無獨立推肩機但有史密夫架嘅場地' },
-          { id: 'db_lateral_raise', equipTag: '輕啞鈴', why: '站姿或坐姿側平舉孤立中膊（三角肌中束），不壓迫頸椎又能執闊肩線' },
-          { id: 'bw_incline_pushup', equipTag: '零器械徒手', why: '高臀斜身推（偏前膊角度），零器材維持肩帶推力' }
+          { id: 'db_lateral_raise', equipTag: '輕啞鈴', why: '站姿或坐姿側平舉孤立中膊（三角肌中束），不壓迫頸椎又能執闊肩線' }
         ],
         cable_face_pull: [
           { id: 'pec_deck_rear', equipTag: '蝴蝶機（反坐）', why: '心口貼椅背雙手向後拉開，直接針對後膊與菱形肌改善圓肩' },
@@ -3259,12 +3978,13 @@
           { id: 'bw_ytw_row', equipTag: '零器械徒手', why: '俯臥 Y-T-W 外旋夾背，物理治療師最常開出嘅零器材面拉替代' }
         ],
         leg_press: [
+          { id: 'hs_linear_leg_press', equipTag: 'Hammer Strength 45° 斜推腿', why: '掛片式 45° 線性斜推腿機（空架 53kg 連雙邊翻扣安全掣），順滑承重極佳' },
           { id: 'smith_squat', equipTag: '史密夫機', why: '雙腳微向前踏半步做史密夫深蹲，有安全掛鈎保護、穩定刺激四頭肌與臀部' },
           { id: 'db_goblet_rdl', equipTag: '單隻啞鈴', why: '心口捧住一隻啞鈴做高腳杯深蹲，重心極穩且自然挺直腰背' },
-          { id: 'db_lunges_stepup', equipTag: '啞鈴 / 踏台', why: '單邊分腿蹲或踏台登階，輕重量已能俾大髀與臀部充足肌肥大刺激' },
-          { id: 'bw_squat_split', equipTag: '零器械徒手', why: '慢速 3 秒離心徒手深蹲或前後腳分腿蹲，排隊等機時即刻做完' }
+          { id: 'db_lunges_stepup', equipTag: '啞鈴 / 踏台', why: '單邊分腿蹲或踏台登階，輕重量已能俾大髀與臀部充足肌肥大刺激' }
         ],
         leg_press_high: [
+          { id: 'hs_linear_leg_press', equipTag: 'Hammer Strength 斜推腿（踩高）', why: '喺 45° 大踏板將雙腳踩偏高位置，大幅增加屈髖角度重點刺激臀大肌與後腿' },
           { id: 'back_extension', equipTag: '羅馬椅 45° 伸展台', why: '康文署及各場館常見，以髖關節折疊夾臀起身，極精準刺激臀大肌與後腿' },
           { id: 'lying_leg_curl', equipTag: '俯臥勾腿機', why: '直接孤立強化大髀後肌，補足下肢後鏈比例護膝' },
           { id: 'db_goblet_rdl', equipTag: '啞鈴羅馬尼亞硬舉', why: '雙手貼腿滑落推屁股向後，自由重量王牌臀後腿動作' },
@@ -3494,7 +4214,8 @@
         );
         const cleanSubs = (parsed.exerciseSubstitutions && typeof parsed.exerciseSubstitutions === 'object' && !Array.isArray(parsed.exerciseSubstitutions))
           ? parsed.exerciseSubstitutions : {};
-        const normDate = (!parsed.activeDate || parsed.activeDate === '2026-12-06') ? TODAY_ANCHOR : parsed.activeDate;
+        TODAY_ANCHOR = getTodayYMD();
+        const normDate = userPickedCustomDateThisSession && parsed.activeDate ? parsed.activeDate : TODAY_ANCHOR;
         return Object.assign({}, DEFAULT_STATE, parsed, {
           activeDate: normDate,
           exerciseSubstitutions: cleanSubs,
@@ -4176,6 +4897,130 @@
         smith_machine_compound: [
           { shortLbl: '史密夫推胸 ↗', label: '標準動作示範：史密夫機平凳推胸安全掛鈎與落槓位置 (1:35)', url: 'https://www.youtube.com/watch?v=3i1S3PCZSoY' },
           { shortLbl: '史密夫深蹲 ↗', label: '教練示範：史密夫機深蹲雙腳企位與護膝發力 (1:42)', url: 'https://www.youtube.com/watch?v=x34Hr0331X4' }
+        ],
+        leg_press_high: [
+          { shortLbl: '高低腳位 ↗', label: '華語詳解：腿推機腳位踩高偏臀後腿 vs 踩低偏前腿 — 林勁瑋教練 (6:46)', url: 'https://www.youtube.com/watch?v=72Lwo1FevfM' },
+          { shortLbl: '腳位拆解 ↗', label: '坐姿推腿機高低腳位肌群分別示範 — Colossus Fitness (2:14)', url: 'https://www.youtube.com/watch?v=HDYTs0Yads4' }
+        ],
+        pec_deck_rear: [
+          { shortLbl: '反向蝴蝶 ↗', label: '反向蝴蝶機練後膊防寒背完整教學 — Colossus Fitness (3:37)', url: 'https://www.youtube.com/watch?v=dC7jhEk-29A' },
+          { shortLbl: '雙向調校 ↗', label: 'Precor 官方器材示範：後三角肌反向飛鳥插銷調校 (1:13)', url: 'https://www.youtube.com/watch?v=r3bpEfMNQ7Q' }
+        ],
+        smith_bench_press: [
+          { shortLbl: '史密夫推胸 ↗', label: '標準動作示範：史密夫機平凳推胸安全掛鈎與落槓位置 (1:35)', url: 'https://www.youtube.com/watch?v=3i1S3PCZSoY' },
+          { shortLbl: '推胸避坑 ↗', label: '粵語詳解：推胸沉肩與手肘護肩角度 — Fred 香港教練 (6:38)', url: 'https://www.youtube.com/watch?v=oKuB0mZSrnA' }
+        ],
+        smith_shoulder_press: [
+          { shortLbl: '推肩角度 ↗', label: '運動科學新手教學：坐姿推肩座椅與護肩發力 — Tim Bullici (3:00)', url: 'https://www.youtube.com/watch?v=BAZkFGeUy5U' },
+          { shortLbl: '華語推肩 ↗', label: '華語精講：坐姿推肩完整細節與避開傷肩錯誤 — ALEX 健身 (10:43)', url: 'https://www.youtube.com/watch?v=XBfBCUzrEYc' }
+        ],
+        smith_squat: [
+          { shortLbl: '史密夫深蹲 ↗', label: '教練示範：史密夫機深蹲雙腳微前企位與護膝發力 (1:42)', url: 'https://www.youtube.com/watch?v=x34Hr0331X4' },
+          { shortLbl: '物治深蹲 ↗', label: '物理治療師拆解：正確深蹲髖膝連動不傷膝 — 北木健身 (6:41)', url: 'https://www.youtube.com/watch?v=m0x0fbKkrUI' }
+        ],
+        cable_chest_press: [
+          { shortLbl: '龍門架胸 ↗', label: 'PureGym 官方示範：龍門架雙邊繩索胸肌推進與夾胸控制 (1:04)', url: 'https://www.youtube.com/watch?v=hhruLxo9yZU' },
+          { shortLbl: '華語繩索 ↗', label: '華語動作教學：龍門架繩索胸肌發力與企位 — Oliver Fitness (5:18)', url: 'https://www.youtube.com/watch?v=zT_oz0MfUKc' }
+        ],
+        cable_standing_row: [
+          { shortLbl: '繩索划船 ↗', label: 'PureGym 官方示範：繩索水平划船夾背發力要領 (1:01)', url: 'https://www.youtube.com/watch?v=TeFo51Q_Nsc' },
+          { shortLbl: '肩胛拆解 ↗', label: '水平划船兩分鐘完整肩胛後收拆解 — Max Euceda (2:00)', url: 'https://www.youtube.com/watch?v=vwHG9Jfu4sw' }
+        ],
+        cable_kneeling_pulldown: [
+          { shortLbl: '物治下拉 ↗', label: 'ATHLEAN-X 物理治療師詳解：高位滑輪下拉沉肩發力步驟 (5:55)', url: 'https://www.youtube.com/watch?v=SALxEARiMkw' },
+          { shortLbl: '粵語下拉 ↗', label: '粵語教學：滑輪下拉背闊肌發力要訣 — Francis Lam (2:22)', url: 'https://www.youtube.com/watch?v=FoCBWMB11dM' }
+        ],
+        cable_rear_delt_fly: [
+          { shortLbl: '繩索後膊 ↗', label: '華語完整教學：繩索後肩與旋轉肌袖強化 — Kun 阿錕 (2:08)', url: 'https://www.youtube.com/watch?v=PFHBbjGErfA' },
+          { shortLbl: '後肩角度 ↗', label: '物理治療師示範：後三角肌與肩外旋保護角度 (0:56)', url: 'https://www.youtube.com/watch?v=sHSY0Ao8QHs' }
+        ],
+        chest_supported_row: [
+          { shortLbl: '啞鈴划船 ↗', label: '物理治療師教學：啞鈴划船護腰沉肩完整示範 — 北木健身 (12:18)', url: 'https://www.youtube.com/watch?v=ldTnHnS6EDQ' },
+          { shortLbl: '單邊對照 ↗', label: 'PureGym 官方示範：啞鈴划船拉向腰際軌跡 (1:02)', url: 'https://www.youtube.com/watch?v=ZRSGpBUVcNw' }
+        ],
+        db_bench_press: [
+          { shortLbl: '官方推胸 ↗', label: 'PureGym 官方標準示範：啞鈴平凳推胸落位與護肩角度 (1:03)', url: 'https://www.youtube.com/watch?v=AduT4Eq-iP0' },
+          { shortLbl: '物治啞鈴 ↗', label: '物理治療師教學：啞鈴選重與上肢推舉穩定技巧 — 北木健身 (12:18)', url: 'https://www.youtube.com/watch?v=ldTnHnS6EDQ' }
+        ],
+        db_chest_fly: [
+          { shortLbl: '官方飛鳥 ↗', label: 'PureGym 官方標準示範：啞鈴平凳飛鳥夾胸圓弧軌跡與安全深度 (1:05)', url: 'https://www.youtube.com/watch?v=Nhvz9EzdJ4U' },
+          { shortLbl: '繩索對照 ↗', label: '華語夾胸發力教學：如何用胸肌帶動環抱而唔傷前肩 — Oliver Fitness (5:18)', url: 'https://www.youtube.com/watch?v=zT_oz0MfUKc' }
+        ],
+        db_one_arm_row: [
+          { shortLbl: '官方划船 ↗', label: 'PureGym 官方標準示範：單手扶凳啞鈴划船企位與拉背弧線 (1:02)', url: 'https://www.youtube.com/watch?v=ZRSGpBUVcNw' },
+          { shortLbl: '華語教學 ↗', label: '物理治療師教學：啞鈴划船腰背平直要訣 — 北木健身 (12:18)', url: 'https://www.youtube.com/watch?v=ldTnHnS6EDQ' }
+        ],
+        db_shoulder_press: [
+          { shortLbl: '官方推肩 ↗', label: 'PureGym 官方標準示範：啞鈴推肩起始高度與核心穩定 (0:58)', url: 'https://www.youtube.com/watch?v=aI2hGzsAMXs' },
+          { shortLbl: '華語啞鈴 ↗', label: '物理治療師教學：啞鈴肩推護肩平面示範 — 北木健身 (12:18)', url: 'https://www.youtube.com/watch?v=ldTnHnS6EDQ' }
+        ],
+        db_lateral_raise: [
+          { shortLbl: '站姿側平舉 ↗', label: 'PureGym 官方標準示範：啞鈴側平舉沉肩執闊中膊技巧 (1:01)', url: 'https://www.youtube.com/watch?v=z-kOn7flIZg' },
+          { shortLbl: '坐姿防借力 ↗', label: 'PureGym 官方示範：坐姿啞鈴側平舉零搖晃孤立中膊 (1:00)', url: 'https://www.youtube.com/watch?v=xDrYB81QXmY' }
+        ],
+        db_rear_delt_fly: [
+          { shortLbl: '後膊訓練 ↗', label: '華語教學：後三角肌與防圓肩外展發力細節 — Kun 阿錕 (2:08)', url: 'https://www.youtube.com/watch?v=PFHBbjGErfA' },
+          { shortLbl: '物治肩胛 ↗', label: '物理治療博士示範：肩胛後收與後肩強化 — AskDoctorJo (1:26)', url: 'https://www.youtube.com/watch?v=Yv6sUKOwOY8' }
+        ],
+        db_lunges_stepup: [
+          { shortLbl: '分腿蹲跟練 ↗', label: '物理治療師帶練：分腿蹲與下肢單邊平衡護膝 — 北木健身 (10:40)', url: 'https://www.youtube.com/watch?v=dBZ3XT2pW9A' },
+          { shortLbl: '物治護膝 ↗', label: '物理治療師拆解：下肢蹲舉膝頭對齊腳尖技巧 — 北木健身 (6:41)', url: 'https://www.youtube.com/watch?v=m0x0fbKkrUI' }
+        ],
+        bw_incline_pushup: [
+          { shortLbl: '斜身掌上壓 ↗', label: '新手斜身掌上壓高度調整與 45° 護肩手肘教學 — Tom Morrison (1:01)', url: 'https://www.youtube.com/watch?v=49jfZ_z7-us' },
+          { shortLbl: '華語徒手 ↗', label: '華語徒手推胸分級進階教學 — 北木健身 (15:42)', url: 'https://www.youtube.com/watch?v=5Oqfnlu8VBU' }
+        ],
+        bw_ytw_row: [
+          { shortLbl: '物治 YTW ↗', label: '物理治療博士示範：俯臥 I-T-W-Y 強化中下斜方肌防寒背 — AskDoctorJo (1:26)', url: 'https://www.youtube.com/watch?v=Yv6sUKOwOY8' },
+          { shortLbl: '徒手拉背 ↗', label: '華語零器材背部肌力訓練教學 — 北木健身 (15:42)', url: 'https://www.youtube.com/watch?v=5Oqfnlu8VBU' }
+        ],
+        bw_inverted_row: [
+          { shortLbl: '官方反向划船 ↗', label: 'PureGym 官方標準示範：低槓反向划船高度設定與夾背要領 (1:04)', url: 'https://www.youtube.com/watch?v=0AsxBmXeOIo' },
+          { shortLbl: '華語徒手背 ↗', label: '華語自重拉背動作分級教學 — 北木健身 (15:42)', url: 'https://www.youtube.com/watch?v=5Oqfnlu8VBU' }
+        ],
+        plank_deadbug: [
+          { shortLbl: '死蟲式核心 ↗', label: '華語核心教學：死蟲式完整步驟貼平下背防腰痠 — 女力健身 (1:57)', url: 'https://www.youtube.com/watch?v=jQrXmr8s8-Y' },
+          { shortLbl: '物治核心 ↗', label: 'Hinge Health 物理治療師示範：深層腹橫肌核心穩定 (1:12)', url: 'https://www.youtube.com/watch?v=GbSC02oU3To' }
+        ],
+        cardio_stationary_bike: [
+          { shortLbl: '單車官方 ↗', label: 'PureGym 官方教學：室內健身單車座墊高度與穩態阻力設定 (1:00)', url: 'https://www.youtube.com/watch?v=NwwDBARCGgo' },
+          { shortLbl: 'Zone 2 燃脂 ↗', label: '華語有氧心率區間與穩態燃脂教學 — 劉遠教練 (5:30)', url: 'https://www.youtube.com/watch?v=d9-RI1kt32k' }
+        ],
+        cardio_rowing: [
+          { shortLbl: '划艇官方 ↗', label: 'Concept2 官方標準教學：室內划艇機「蹬腿→後傾→拉柄」正確次序 (1:53)', url: 'https://www.youtube.com/watch?v=4zWu1yuJ0_g' }
+        ],
+        cardio_outdoor_run: [
+          { shortLbl: '高步頻慢跑 ↗', label: '180 BPM 高步頻輕落地慢跑技巧（戶外與室內通用）— 徐棟英教練 (30:36)', url: 'https://www.youtube.com/watch?v=DF1qKSlVXX8' },
+          { shortLbl: '有氧配速 ↗', label: '華語實測：慢跑與快走有氧燃脂心率控制 — 劉遠教練 (5:30)', url: 'https://www.youtube.com/watch?v=d9-RI1kt32k' }
+        ],
+        hs_iso_row: [
+          { shortLbl: '官方標準片 ↗', label: 'Hammer Strength 官方教學：Plate-Loaded Iso-Lateral Row 設定與多握把發力', url: 'https://www.youtube.com/watch?v=BeTZjAneZpk' },
+          { shortLbl: '校位全拆解 ↗', label: '教練詳解：Hammer Strength Iso-Lateral Row 不同身形座椅高度與背肌針對技巧', url: 'https://www.youtube.com/watch?v=th169-164Gk' },
+          { shortLbl: '澳洲官方片 ↗', label: 'Life Fitness AU 技術拆解：Master Your Iso-Lateral Row 肩胛控制', url: 'https://www.youtube.com/shorts/S3vT0sDakE0' }
+        ],
+        hs_iso_pulldown: [
+          { shortLbl: '官方標準片 ↗', label: 'Hammer Strength 官方教學：Plate-Loaded Front Lat Pulldown (IL-PD) 完整步驟', url: 'https://www.youtube.com/watch?v=TRC5LCYi6W0' },
+          { shortLbl: '反手坐姿示範 ↗', label: 'Live Lean 實機示範：Hammer Strength 前拉機面向胸墊與反手沉肩拉法', url: 'https://www.youtube.com/watch?v=YSXsKvYgSyw' },
+          { shortLbl: '新版官方片 ↗', label: 'Life Fitness 官方展示：Iso-Lateral Front Lat Pulldown 獨立分動軌跡', url: 'https://www.youtube.com/watch?v=uLK4a-fyqRM' }
+        ],
+        hs_iso_high_row: [
+          { shortLbl: '官方標準片 ↗', label: 'Hammer Strength 官方教學：Plate-Loaded Iso-Lateral High Row (IL-HR) 雙手及單手拉法', url: 'https://www.youtube.com/watch?v=wWLSErG8qGk' },
+          { shortLbl: '背肌拉引參考 ↗', label: 'Hammer Strength 官方教學：Plate-Loaded Row 背肌穩定與防借力要點', url: 'https://www.youtube.com/watch?v=BeTZjAneZpk' }
+        ],
+        hs_iso_chest_press: [
+          { shortLbl: '官方平胸片 ↗', label: 'Hammer Strength 官方教學：Plate-Loaded Iso-Lateral Bench Press 設定與推法', url: 'https://www.youtube.com/watch?v=RNSArdOW-rw' },
+          { shortLbl: '官方上斜片 ↗', label: 'Hammer Strength 官方教學：Plate-Loaded Iso-Lateral Incline Press 上胸設定', url: 'https://www.youtube.com/watch?v=xwK8Wd5F0Hk' },
+          { shortLbl: 'AF 實機示範 ↗', label: 'Life Fitness AU 實機教學：Anytime Fitness 場館 Iso-Lateral Bench Press 示範', url: 'https://www.youtube.com/watch?v=WnwaWJ9ULio' }
+        ],
+        hs_iso_shoulder_press: [
+          { shortLbl: '官方標準片 ↗', label: 'Hammer Strength 官方教學：Plate-Loaded Iso-Lateral Shoulder Press (IL-SP)', url: 'https://www.youtube.com/watch?v=X0SteQbRbCo' },
+          { shortLbl: '握把與校凳 ↗', label: '實機詳解：Hammer Strength 掛片式推肩機座椅高度與對握護肩技巧', url: 'https://www.youtube.com/watch?v=8hmFceuz22Q' },
+          { shortLbl: '動作示範 ↗', label: 'Double G 實機示範：ISO-Lateral Shoulder Press 全程離心控制', url: 'https://www.youtube.com/watch?v=21AbjdjOjo4' }
+        ],
+        hs_linear_leg_press: [
+          { shortLbl: 'AF 實機示範 ↗', label: 'Life Fitness AU 實機教學：Anytime Fitness 場館 Hammer Strength Linear Leg Press', url: 'https://www.youtube.com/watch?v=tJGINwQe2us' },
+          { shortLbl: '安全扣教學 ↗', label: '教練詳解：Hammer Strength Linear Leg Press 安全擋銷與雙邊翻扣手掣操作', url: 'https://www.youtube.com/watch?v=_gIdzap4Hrg' },
+          { shortLbl: '分動蹬腿參考 ↗', label: '實機教學：Hammer Strength Iso-Lateral Leg Press 腳位高低與護膝要點', url: 'https://www.youtube.com/watch?v=S42M17Wc0O4' }
         ]
       };
 
@@ -4889,7 +5734,13 @@
         cardio_stairmaster:     { pri: ['cardio'], sec: ['glutes', 'quads', 'hams'], vec: 'cardio', eq: 'cardio_stair', effect: '高代謝率爬梯有氧、同步緊實臀腿線條' },
         cardio_stationary_bike: { pri: ['cardio'], sec: ['quads', 'glutes'], vec: 'cardio', eq: 'cardio_sbike', effect: '坐姿穩態 Zone 2 有氧、護膝提升耐力' },
         cardio_rowing:          { pri: ['cardio'], sec: ['lats', 'midback', 'quads', 'core'], vec: 'cardio', eq: 'cardio_rower', effect: '全身八成肌群參與、心肺與背腿耐力雙修' },
-        cardio_outdoor_run:     { pri: ['cardio'], sec: ['quads', 'glutes', 'hams'], vec: 'cardio', eq: 'cardio_outdoor', effect: '戶外慢跑或急步行、舒壓提升有氧基礎' }
+        cardio_outdoor_run:     { pri: ['cardio'], sec: ['quads', 'glutes', 'hams'], vec: 'cardio', eq: 'cardio_outdoor', effect: '戶外慢跑或急步行、舒壓提升有氧基礎' },
+        hs_iso_row:             { pri: ['midback', 'lats'], sec: ['rear_delt', 'arms'], vec: 'horiz_pull', eq: 'hs_iso_row', effect: '胸墊托實零傷腰、獨立分動操厚中背與背闊肌' },
+        hs_iso_pulldown:        { pri: ['lats'], sec: ['midback', 'arms'], vec: 'vert_pull', eq: 'hs_iso_pulldown', effect: '反手弧線精準刺激背闊肌中下段、修正左右大細力' },
+        hs_iso_high_row:        { pri: ['midback', 'lats'], sec: ['rear_delt', 'arms'], vec: 'horiz_pull', eq: 'hs_iso_high_row', effect: '高位斜拉強化菱形肌、上背厚度與後膊防寒背' },
+        hs_iso_chest_press:     { pri: ['chest'], sec: ['front_delt', 'arms'], vec: 'horiz_push', eq: 'hs_iso_chest_press', effect: '自然內收分動弧線厚實胸肌中上段與推力' },
+        hs_iso_shoulder_press:  { pri: ['front_delt'], sec: ['arms', 'chest'], vec: 'vert_push', eq: 'hs_iso_shoulder_press', effect: '40°微斜靠背護腰、獨立分動強化立體肩線' },
+        hs_linear_leg_press:    { pri: ['quads', 'glutes'], sec: ['hams'], vec: 'quad_dom', eq: 'hs_linear_leg_press', effect: '45°順滑導軌強化大髀四頭肌、臀部與護膝推蹬' }
       };
 
       let lastAdjustmentDeltaMsg = '點按下方任何選項，上方肌群分佈圖與每週組數條會即時顯示受影響部位。';
@@ -4908,6 +5759,8 @@
           pool = noDb ? ['bw_ytw_row', 'bw_pushup_ytw'] : ['db_one_arm_row', 'bw_ytw_row'];
         } else if (venue === 'clubhouse') {
           pool = noDb ? ['seated_row', 'cable_face_pull', 'pec_deck_rear'] : ['seated_row', 'cable_face_pull', 'db_one_arm_row'];
+        } else if (venue === 'hammer_gym') {
+          pool = ['hs_iso_row', 'hs_iso_high_row', 'cable_face_pull', 'pec_deck_rear'];
         } else {
           pool = noDb ? ['seated_row', 'cable_face_pull', 'pec_deck_rear'] : ['seated_row', 'cable_face_pull', 'pec_deck_rear', 'db_one_arm_row'];
         }
@@ -5659,7 +6512,13 @@
           titleC = '訓練計劃 C（全身重點綜合補修）';
           subC = '每週第 3 課選修，補齊全身推、拉、腿核心動作';
 
-          if (venue === 'full_gym') {
+          if (venue === 'hammer_gym') {
+            listA = noDB ? ['hs_iso_chest_press', 'hs_iso_pulldown', 'hs_iso_row', 'hs_iso_shoulder_press', 'hs_iso_high_row']
+                         : ['hs_iso_chest_press', 'hs_iso_pulldown', 'hs_iso_row', 'db_shoulder_press', 'hs_iso_high_row'];
+            listB = noDB ? ['hs_linear_leg_press', 'lying_leg_curl', 'leg_extension', 'back_extension', 'plank_deadbug']
+                         : ['hs_linear_leg_press', 'db_goblet_rdl', 'lying_leg_curl', 'leg_extension', 'plank_deadbug'];
+            listC = ['hs_linear_leg_press', 'hs_iso_chest_press', 'hs_iso_pulldown', 'lying_leg_curl', 'hs_iso_row'];
+          } else if (venue === 'full_gym') {
             listA = noDB ? ['chest_press', 'lat_pulldown', 'seated_row', 'shoulder_press', 'cable_face_pull']
                          : ['chest_press', 'lat_pulldown', 'seated_row', 'db_shoulder_press', 'cable_face_pull'];
             listB = noDB ? ['leg_press', 'seated_leg_curl', 'leg_extension', 'leg_press_high', 'plank_deadbug']
@@ -5689,7 +6548,14 @@
           titleC = '訓練計劃 C（腿 Legs：四頭肌 + 臀後鏈 + 核心）';
           subC = '下肢蹲推、腿後肌與核心穩定同日完成，打造穩健膝髖關節';
 
-          if (venue === 'full_gym') {
+          if (venue === 'hammer_gym') {
+            listA = noDB ? ['hs_iso_chest_press', 'hs_iso_shoulder_press', 'pec_deck', 'cable_chest_fly']
+                         : ['hs_iso_chest_press', 'db_bench_press', 'hs_iso_shoulder_press', 'pec_deck'];
+            listB = noDB ? ['hs_iso_pulldown', 'hs_iso_row', 'hs_iso_high_row', 'cable_face_pull']
+                         : ['hs_iso_pulldown', 'hs_iso_row', 'hs_iso_high_row', 'db_one_arm_row'];
+            listC = noDB ? ['hs_linear_leg_press', 'lying_leg_curl', 'back_extension', 'leg_extension', 'plank_deadbug']
+                         : ['hs_linear_leg_press', 'db_goblet_rdl', 'lying_leg_curl', 'leg_extension', 'plank_deadbug'];
+          } else if (venue === 'full_gym') {
             listA = noDB ? ['chest_press', 'shoulder_press', 'pec_deck', 'bw_incline_pushup']
                          : ['chest_press', 'db_bench_press', 'shoulder_press', 'pec_deck'];
             listB = noDB ? ['lat_pulldown', 'seated_row', 'pec_deck_rear', 'cable_face_pull']
@@ -5721,7 +6587,11 @@
           titleC = '訓練計劃 C（拮抗肌循環加操）';
           subC = '上肢推拉與下肢前後鏈快速循環';
 
-          if (venue === 'full_gym') {
+          if (venue === 'hammer_gym') {
+            listA = ['hs_iso_chest_press', 'hs_iso_row', 'hs_linear_leg_press', 'lying_leg_curl', 'cable_face_pull'];
+            listB = ['hs_iso_pulldown', 'hs_iso_shoulder_press', noDB ? 'back_extension' : 'db_goblet_rdl', 'leg_extension', 'hs_iso_high_row'];
+            listC = ['hs_iso_chest_press', 'hs_iso_pulldown', 'hs_linear_leg_press', 'lying_leg_curl'];
+          } else if (venue === 'full_gym') {
             listA = ['chest_press', 'seated_row', 'leg_press', 'seated_leg_curl', 'cable_face_pull'];
             listB = ['lat_pulldown', 'shoulder_press', noDB ? 'leg_press_high' : 'db_goblet_rdl', 'leg_extension', 'pec_deck'];
             listC = ['chest_press', 'lat_pulldown', 'leg_press', 'seated_leg_curl'];
@@ -5750,7 +6620,11 @@
           subC = '邊個星期特別得閒先加操，唔做亦完全無問題';
 
           if (noDB) {
-            if (venue === 'full_gym') {
+            if (venue === 'hammer_gym') {
+              listA = ['hs_linear_leg_press', 'hs_iso_chest_press', 'hs_iso_row', 'lying_leg_curl', 'cable_face_pull'];
+              listB = ['back_extension', 'hs_iso_pulldown', 'hs_iso_shoulder_press', 'leg_extension', 'pec_deck'];
+              listC = ['hs_linear_leg_press', 'hs_iso_chest_press', 'hs_iso_pulldown', 'seated_leg_curl', 'hs_iso_high_row'];
+            } else if (venue === 'full_gym') {
               listA = ['leg_press', 'chest_press', 'seated_row', 'seated_leg_curl', 'cable_face_pull'];
               listB = ['leg_press_high', 'lat_pulldown', 'shoulder_press', 'leg_extension', 'pec_deck'];
               listC = ['leg_press', 'chest_press', 'lat_pulldown', 'seated_leg_curl', 'pec_deck_rear'];
@@ -5766,7 +6640,11 @@
               listC = ['bw_squat_split', 'bw_incline_pushup', 'bw_ytw_row', 'plank_deadbug'];
             }
           } else {
-            if (venue === 'full_gym') {
+            if (venue === 'hammer_gym') {
+              listA = ['hs_linear_leg_press', 'hs_iso_chest_press', 'hs_iso_row', 'lying_leg_curl', 'cable_face_pull'];
+              listB = ['db_goblet_rdl', 'hs_iso_pulldown', 'hs_iso_shoulder_press', 'leg_extension', 'pec_deck'];
+              listC = ['hs_linear_leg_press', 'db_bench_press', 'hs_iso_pulldown', 'seated_leg_curl', 'hs_iso_high_row'];
+            } else if (venue === 'full_gym') {
               listA = ['leg_press', 'chest_press', 'seated_row', 'seated_leg_curl', 'cable_face_pull'];
               listB = ['db_goblet_rdl', 'lat_pulldown', 'shoulder_press', 'leg_extension', 'pec_deck'];
               listC = ['leg_press', 'db_bench_press', 'lat_pulldown', 'seated_leg_curl', 'cable_face_pull'];
@@ -5785,7 +6663,10 @@
 
         // Goal-Specific Exercise Emphasis Refinements (Posture/Desk & Functional/Hiking)
         if (profile.goal === 'posture_core' && split === 'full_body') {
-          if (venue === 'full_gym') {
+          if (venue === 'hammer_gym') {
+            listA = ['hs_iso_row', 'hs_iso_high_row', 'hs_linear_leg_press', 'hs_iso_chest_press', 'plank_deadbug'];
+            listB = ['hs_iso_pulldown', 'pec_deck_rear', 'lying_leg_curl', 'hs_iso_shoulder_press', 'plank_deadbug'];
+          } else if (venue === 'full_gym') {
             listA = ['seated_row', 'cable_face_pull', 'leg_press', 'chest_press', 'plank_deadbug'];
             listB = ['lat_pulldown', 'pec_deck_rear', 'seated_leg_curl', 'shoulder_press', 'plank_deadbug'];
           } else if (venue === 'clubhouse') {
@@ -5796,7 +6677,10 @@
             listB = ['bw_glute_bridge', 'bw_ytw_row', 'bw_squat_split', 'plank_deadbug'];
           }
         } else if (profile.goal === 'functional' && split === 'full_body') {
-          if (venue === 'full_gym') {
+          if (venue === 'hammer_gym') {
+            listA = [noDB ? 'hs_linear_leg_press' : 'db_goblet_rdl', 'lying_leg_curl', 'hs_iso_row', 'hs_iso_chest_press', 'plank_deadbug'];
+            listB = ['leg_extension', 'back_extension', 'hs_iso_pulldown', 'hs_iso_shoulder_press', 'cable_face_pull'];
+          } else if (venue === 'full_gym') {
             listA = [noDB ? 'leg_press' : 'db_goblet_rdl', 'seated_leg_curl', 'seated_row', 'chest_press', 'plank_deadbug'];
             listB = ['leg_extension', 'leg_press_high', 'lat_pulldown', 'shoulder_press', 'cable_face_pull'];
           }
@@ -6016,7 +6900,7 @@
           return;
         }
         state.activeExercises = state.activeExercises.map(function (ex) {
-          if (Array.isArray(ex.setsDone)) { if (ex.id && ex.id.indexOf('cardio_') === 0) ex.isCardio = true; return ex; }
+          if (Array.isArray(ex.setsDone)) { if (ex.id && ex.id.indexOf('cardio_') === 0) ex.isCardio = true; ex.machineRef = ex.id; return ex; }
           const oldSets = Array.isArray(ex.sets) && ex.sets.length ? ex.sets : [{ weight: 20, reps: 10, done: false }, { weight: 20, reps: 10, done: false }];
           return {
             id: ex.id,
@@ -6143,6 +7027,7 @@
       }
 
       function computeHabitMetrics() {
+        TODAY_ANCHOR = getTodayYMD();
         const currentMonday = getMondayKey(TODAY_ANCHOR);
         const weekCounts = {};
         const weekVolumes = {};
@@ -6274,6 +7159,9 @@
         const m = computeHabitMetrics();
         const t = getThemeColors();
 
+        TODAY_ANCHOR = getTodayYMD();
+        const todayBadgeEl = document.getElementById('hero-today-badge');
+        if (todayBadgeEl) todayBadgeEl.textContent = formatTodayDisplayChip();
         const pureCardioCheckinBtn = document.getElementById('btn-quick-checkin-pure-cardio');
         if (pureCardioCheckinBtn) {
           const pcOpt = getPureCardioOption(state.profile.pureCardioExId);
@@ -6509,18 +7397,24 @@
             ? '<button type="button" data-sub-apply-today="' + s.id + '" class="pill-btn pill-sm">只換今課</button>'
             : '';
           const permBtnLabel = subModalContext.mode === 'plan' ? '改用此替代器械' : '設為長期替代（無原機）';
+          const sTut = getTutorialRecord(s.id);
           return '<div class="sub-option-card' + (isSavedPerm ? ' is-current-sub' : '') + '">' +
-            '<div class="flex-between" style="gap:8px;align-items:flex-start;">' +
-              '<div>' +
-                '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">' +
-                  '<span class="stat-chip" style="color:var(--accent);font-weight:700;">' + escapeHtml(s.equipTag) + '</span>' +
-                  '<span style="font-size:12px;font-weight:700;color:var(--c2);font-family:var(--font-num);">' + escapeHtml(recW) + '</span>' +
+            '<div style="display:flex;gap:12px;align-items:center;">' +
+              '<div style="flex:0 0 96px;width:96px;cursor:pointer;" data-sub-preview-machine="' + s.id + '" title="點擊放大此替代動作圖解">' +
+                buildBiomechanicalSvg(sTut.svgType, sTut.name, true) +
+              '</div>' +
+              '<div style="flex:1;min-width:0;">' +
+                '<div class="flex-between" style="gap:6px;align-items:flex-start;">' +
+                  '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">' +
+                    '<span class="stat-chip" style="color:var(--accent);font-weight:700;">' + escapeHtml(s.equipTag) + '</span>' +
+                    '<span style="font-size:12px;font-weight:700;color:var(--c2);font-family:var(--font-num);">' + escapeHtml(recW) + '</span>' +
+                  '</div>' +
+                  '<button type="button" data-sub-preview-machine="' + s.id + '" class="pill-btn pill-sm" style="flex-shrink:0;">圖解</button>' +
                 '</div>' +
                 '<div style="font-weight:700;font-size:1rem;margin-top:5px;">' + escapeHtml(sCn) + '</div>' +
+                '<p style="font-size:var(--fs-xs);color:var(--muted);line-height:1.48;margin-top:3px;">' + escapeHtml(s.why) + '</p>' +
               '</div>' +
-              '<button type="button" data-sub-preview-machine="' + sMeta.machineRef + '" class="pill-btn pill-sm" style="flex-shrink:0;">圖解</button>' +
             '</div>' +
-            '<p style="font-size:var(--fs-xs);color:var(--muted);line-height:1.5;">' + escapeHtml(s.why) + '</p>' +
             '<div class="flex-row-wrap" style="justify-content:flex-end;gap:7px;">' +
               sessionBtnHtml +
               '<button type="button" data-sub-apply-perm="' + s.id + '" class="pill-btn pill-sm active">' + permBtnLabel + '</button>' +
@@ -6640,8 +7534,24 @@
       }
 
       function renderLoggerTab() {
+        TODAY_ANCHOR = getTodayYMD();
+        if (!userPickedCustomDateThisSession) {
+          state.activeDate = TODAY_ANCHOR;
+        }
         normalizeActiveExercises();
-        document.getElementById('logger-date').value = state.activeDate || TODAY_ANCHOR;
+        const effLoggerDate = state.activeDate || TODAY_ANCHOR;
+        const loggerDateEl = document.getElementById('logger-date');
+        if (loggerDateEl && document.activeElement !== loggerDateEl) {
+          loggerDateEl.value = effLoggerDate;
+        }
+        const todayBtnEl = document.getElementById('btn-logger-today');
+        if (todayBtnEl) {
+          const isTodayNow = effLoggerDate === TODAY_ANCHOR;
+          todayBtnEl.textContent = isTodayNow ? '今日' : '返今日';
+          todayBtnEl.classList.toggle('active', isTodayNow);
+        }
+        const todayBadgeEl2 = document.getElementById('hero-today-badge');
+        if (todayBadgeEl2) todayBadgeEl2.textContent = formatTodayDisplayChip();
 
         document.querySelectorAll('.tpl-load-btn').forEach(function (btn) {
           btn.classList.toggle('active', btn.getAttribute('data-load-template') === state.activeTemplateId);
@@ -6860,7 +7770,7 @@
                 '</div>' +
               '</div>');
 
-          const mObj = MACHINES_DB.find(function (m) { return m.id === ex.machineRef; }) || MACHINES_DB[0];
+          const mObj = getTutorialRecord(ex.id);
           const cnTitle = ex.name.split(' (')[0];
           const estExKcal = isCardioEx ? estimateCardioCalories(ex.id, ex.reps, state.profile) : 0;
           const cardioParamBit = isCardioEx
@@ -6883,7 +7793,7 @@
           const feelMap = { easy: '輕鬆', good: '適中', hard: '吃力' };
           card.innerHTML =
             '<div class="logger-ex-grid">' +
-              '<div class="logger-thumb-mobile" style="cursor:pointer;" data-logger-machine="' + ex.machineRef + '" title="點擊放大動作教學">' +
+              '<div class="logger-thumb-mobile" style="cursor:pointer;" data-logger-machine="' + ex.id + '" title="點擊放大動作教學">' +
                 buildBiomechanicalSvg(mObj.svgType, ex.name, true) +
               '</div>' +
               '<div class="stack-md">' +
@@ -6892,7 +7802,7 @@
                     '<span style="font-weight:700;font-size:1.05rem;line-height:1.35;min-width:0;">' + (exIdx + 1) + '. ' + escapeHtml(cnTitle) + '</span>' +
                     '<div style="display:flex;gap:5px;flex-shrink:0;">' +
                       '<button type="button" data-swap-logger-ex="' + exIdx + '" class="pill-btn pill-sm" style="padding:4px 9px;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--border));" title="健身室無此器械或有人用緊？換替代動作">換替代</button>' +
-                      '<button type="button" data-logger-machine="' + ex.machineRef + '" class="pill-btn pill-sm" style="padding:4px 9px;">圖解</button>' +
+                      '<button type="button" data-logger-machine="' + ex.id + '" class="pill-btn pill-sm" style="padding:4px 9px;">圖解</button>' +
                       '<button type="button" data-remove-ex="' + exIdx + '" class="pill-btn pill-sm" style="padding:4px 8px;color:var(--muted);" title="今課跳過此動作">跳過</button>' +
                     '</div>' +
                   '</div>' +
@@ -7211,17 +8121,25 @@
               ? '免啞鈴方案（屋企純徒手）：全部採用自重深蹲、臀橋、斜身掌上壓及俯臥 Y-T-W 拉背，零器材負擔。'
               : (p.venue === 'clubhouse'
                 ? '免啞鈴方案（會所大機 + 徒手）：採用推腿機、推胸、下拉、Cable 及徒手臀橋，全程免用啞鈴。'
-                : '免啞鈴方案（健身室純固定大機）：全課採用插針式固定路軌大機與 Cable，免去自由重量區執啞鈴。');
+                : (p.venue === 'hammer_gym'
+                  ? '免啞鈴方案（Hammer Strength 掛片分動機為主）：全課優先採用掛片式分動划船、前拉、推胸、推肩與 45° 斜推腿，免執啞鈴。'
+                  : '免啞鈴方案（健身室純固定大機）：全課採用插針式固定路軌大機與 Cable，免去自由重量區執啞鈴。'));
           } else {
-            nodbDesc.textContent = '包含啞鈴方案：結合固定大機與啞鈴高腳杯深蹲／啞鈴硬舉等自由重量動作。';
+            nodbDesc.textContent = p.venue === 'hammer_gym'
+              ? 'Hammer Strength + 啞鈴方案：主力採用掛片式分動機，並結合啞鈴高腳杯深蹲／硬舉等動作。'
+              : '包含啞鈴方案：結合固定大機與啞鈴高腳杯深蹲／啞鈴硬舉等自由重量動作。';
           }
         }
         // Update venue button labels dynamically to match No-Dumbbell vs Dumbbell mode cleanly
+        const vHammer = document.querySelector('[data-set-venue="hammer_gym"]');
         const vFull = document.querySelector('[data-set-venue="full_gym"]');
         const vClub = document.querySelector('[data-set-venue="clubhouse"]');
         const vHome = document.querySelector('[data-set-venue="home_db"]');
+        if (vHammer) {
+          vHammer.textContent = isNoDb ? 'Hammer Strength 場館（純掛片分動機）' : 'Hammer Strength 健身室（掛片分動機為主）';
+        }
         if (vFull && vClub && vHome) {
-          vFull.textContent = isNoDb ? '康文署 / 健身室（純固定大機）' : '康文署 / 24小時健身室（大機齊全）';
+          vFull.textContent = isNoDb ? '康文署 / 健身室（純插銷大機）' : '康文署 / 24小時健身室（大機齊全）';
           vClub.textContent = isNoDb ? '屋苑會所（純大機 + Cable）' : '屋苑會所（Cable 機 + 啞鈴 + 推腿機）';
           vHome.textContent = isNoDb ? '屋企訓練（純徒手零器材）' : '屋企自操（啞鈴 + 健身凳 / 徒手）';
         }
@@ -7410,7 +8328,7 @@
                 '<td class="text-left cell-main"><div style="font-weight:700;color:var(--c2);">' + (idx + 1) + '. [帶氧] ' + escapeHtml(meta.name.split(' (')[0]) + '</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">估算消耗約 ' + estK + ' kcal · ' + escapeHtml(getPureCardioOption(exId).tip) + '</div></td>' +
                 '<td><span class="focus-pill-primary" style="color:var(--c2);">' + cMins + '</span></td>' +
                 '<td style="font-weight:600;">' + hrRef + '</td>' +
-                '<td><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;"><button type="button" data-plan-swap-ex="' + origId + ':' + exId + '" class="pill-btn pill-sm" style="padding:4px 8px;color:var(--accent);">換器械</button><button type="button" data-open-machine="' + meta.machineRef + '" class="pill-btn pill-sm" style="padding:4px 8px;">圖解</button></div></td>' +
+                '<td><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;"><button type="button" data-plan-swap-ex="' + origId + ':' + exId + '" class="pill-btn pill-sm" style="padding:4px 8px;color:var(--accent);">換器械</button><button type="button" data-open-machine="' + exId + '" class="pill-btn pill-sm" style="padding:4px 8px;">圖解</button></div></td>' +
               '</tr>';
             }
             const recW = computeRecommendedWeight(meta, p);
@@ -7426,7 +8344,7 @@
               '<td class="text-left cell-main"><div style="font-weight:700;">' + (idx + 1) + '. ' + escapeHtml(meta.name.split(' (')[0]) + '</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">' + escapeHtml(exMusclesTxt) + '</div>' + pairSub + replacedSub + '</td>' +
               '<td style="font-weight:600;color:var(--accent);">' + tplRx.setsCount + ' 組 × ' + tplRx.repRange + '</td>' +
               '<td style="font-weight:700;">' + (recW > 0 ? recW + ' kg' : '純徒手') + '</td>' +
-              '<td><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;"><button type="button" data-plan-swap-ex="' + origId + ':' + exId + '" class="pill-btn pill-sm" style="padding:4px 8px;color:var(--accent);" title="健身室無此器械？點擊更換等效替代動作">換替代</button><button type="button" data-open-machine="' + meta.machineRef + '" class="pill-btn pill-sm" style="padding:4px 8px;">圖解</button></div></td>' +
+              '<td><div style="display:flex;gap:4px;justify-content:center;flex-wrap:wrap;"><button type="button" data-plan-swap-ex="' + origId + ':' + exId + '" class="pill-btn pill-sm" style="padding:4px 8px;color:var(--accent);" title="健身室無此器械？點擊更換等效替代動作">換替代</button><button type="button" data-open-machine="' + exId + '" class="pill-btn pill-sm" style="padding:4px 8px;">圖解</button></div></td>' +
             '</tr>';
           }).join('');
 
@@ -8305,7 +9223,453 @@
             '<line x1="194" y1="98" x2="248" y2="66" stroke="' + muscleCol + '" stroke-width="6.5" stroke-linecap="round"/>' +
             '<line x1="186" y1="102" x2="126" y2="102" stroke="' + knobCol + '" stroke-width="4" stroke-dasharray="4,3"/>' +
             '<line x1="194" y1="102" x2="254" y2="102" stroke="' + knobCol + '" stroke-width="4" stroke-dasharray="4,3"/>' +
-            '<text x="190" y="190" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">俯臥將雙臂呈 Y / T / W 字提起 · 夾緊肩胛防寒背</text>';
+            '<text x="190" y="190" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">俯臥將雙臂呈 Y / T / W 字提起 · 夾緊肩胛防寒背</text>';        } else if (svgType === 'lying_curl_svg') {
+          g =
+            '<path d="M 88 142 L 178 130 L 254 148" stroke="' + structCol + '" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.55"/>' +
+            '<line x1="110" y1="142" x2="110" y2="174" stroke="' + structCol + '" stroke-width="6" opacity="0.5"/>' +
+            '<line x1="232" y1="144" x2="232" y2="174" stroke="' + structCol + '" stroke-width="6" opacity="0.5"/>' +
+            '<circle cx="96" cy="122" r="11" fill="' + bodyCol + '" opacity="0.84"/>' +
+            '<line x1="108" y1="126" x2="176" y2="120" stroke="' + bodyCol + '" stroke-width="10" stroke-linecap="round" opacity="0.84"/>' +
+            '<line x1="176" y1="120" x2="234" y2="136" stroke="' + muscleCol + '" stroke-width="10.5" stroke-linecap="round"/>' +
+            '<circle cx="236" cy="136" r="7" fill="' + knobCol + '"/>' +
+            '<line x1="236" y1="136" x2="210" y2="82" stroke="' + muscleCol + '" stroke-width="8.5" stroke-linecap="round"/>' +
+            '<circle cx="212" cy="86" r="6" fill="' + knobCol + '"/>' +
+            '<path d="M 272 132 Q 262 92 226 80" stroke="' + muscleCol + '" stroke-width="3.5" fill="none"/>' +
+            '<polygon points="218,78 230,75 227,86" fill="' + muscleCol + '"/>' +
+            '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">俯臥盆骨貼實墊面 · 腳腕墊勾向臀部停 1 秒</text>';
+        } else if (svgType === 'roman_chair_svg') {
+          g =
+            '<line x1="118" y1="172" x2="216" y2="108" stroke="' + structCol + '" stroke-width="8" stroke-linecap="round" opacity="0.55"/>' +
+            '<line x1="196" y1="120" x2="226" y2="172" stroke="' + structCol + '" stroke-width="7" stroke-linecap="round" opacity="0.55"/>' +
+            '<rect x="198" y="96" width="26" height="12" rx="5" transform="rotate(-32 211 102)" fill="' + knobCol + '"/>' +
+            '<circle cx="132" cy="162" r="6.5" fill="' + knobCol + '"/>' +
+            '<line x1="136" y1="158" x2="206" y2="106" stroke="' + muscleCol + '" stroke-width="10.5" stroke-linecap="round"/>' +
+            '<line x1="206" y1="106" x2="268" y2="64" stroke="' + muscleCol + '" stroke-width="10" stroke-linecap="round"/>' +
+            '<circle cx="280" cy="56" r="11" fill="' + bodyCol + '" opacity="0.85"/>' +
+            '<line x1="206" y1="106" x2="258" y2="132" stroke="' + structCol + '" stroke-width="5" stroke-dasharray="4,3"/>' +
+            '<path d="M 272 122 Q 284 92 276 72" stroke="' + muscleCol + '" stroke-width="3.5" fill="none"/>' +
+            '<polygon points="274,64 271,76 282,73" fill="' + muscleCol + '"/>' +
+            '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">軟墊校喺盆骨摺位下 · 夾臀拉起至成一直線即停</text>';
+        } else if (svgType === 'cable_fly_svg' || svgType === 'cable_press_svg') {
+          const isPress = svgType === 'cable_press_svg';
+          g =
+            '<rect x="74" y="44" width="9" height="128" rx="3" fill="' + structCol + '" opacity="0.55"/>' +
+            '<rect x="313" y="44" width="9" height="128" rx="3" fill="' + structCol + '" opacity="0.55"/>' +
+            '<circle cx="78" cy="84" r="6" fill="' + knobCol + '"/>' +
+            '<circle cx="317" cy="84" r="6" fill="' + knobCol + '"/>' +
+            '<line x1="82" y1="84" x2="176" y2="104" stroke="' + structCol + '" stroke-width="2.5" stroke-dasharray="4,3"/>' +
+            '<line x1="313" y1="84" x2="220" y2="104" stroke="' + structCol + '" stroke-width="2.5" stroke-dasharray="4,3"/>' +
+            '<circle cx="198" cy="68" r="11.5" fill="' + bodyCol + '" opacity="0.84"/>' +
+            '<line x1="198" y1="82" x2="198" y2="136" stroke="' + bodyCol + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<ellipse cx="198" cy="98" rx="16" ry="10" fill="' + muscleCol + '" opacity="0.88"/>' +
+            '<line x1="198" y1="136" x2="182" y2="172" stroke="' + bodyCol + '" stroke-width="7.5" stroke-linecap="round"/>' +
+            '<line x1="198" y1="136" x2="216" y2="172" stroke="' + bodyCol + '" stroke-width="7.5" stroke-linecap="round"/>' +
+            (isPress
+              ? '<line x1="176" y1="98" x2="194" y2="108" stroke="' + muscleCol + '" stroke-width="6.5" stroke-linecap="round"/>' +
+                '<line x1="220" y1="98" x2="202" y2="108" stroke="' + muscleCol + '" stroke-width="6.5" stroke-linecap="round"/>' +
+                '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">滑輪校齊胸口 · 弓箭步踩穩向正前推出收緊胸肌</text>'
+              : '<path d="M 136 92 Q 162 118 192 108" stroke="' + muscleCol + '" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+                '<path d="M 260 92 Q 234 118 204 108" stroke="' + muscleCol + '" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+                '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">雙邊滑輪齊膊 · 弓箭步微前傾環抱合攏夾胸</text>');
+        } else if (svgType === 'cable_row_svg' || svgType === 'cable_kneel_pull_svg' || svgType === 'cable_rear_fly_svg') {
+          const isHigh = svgType !== 'cable_row_svg';
+          const py = svgType === 'cable_kneel_pull_svg' ? 50 : (svgType === 'cable_rear_fly_svg' ? 72 : 106);
+          g =
+            '<rect x="292" y="42" width="11" height="132" rx="3" fill="' + structCol + '" opacity="0.58"/>' +
+            '<circle cx="292" cy="' + py + '" r="6.5" fill="' + knobCol + '"/>' +
+            '<line x1="288" y1="' + py + '" x2="188" y2="104" stroke="' + structCol + '" stroke-width="2.5" stroke-dasharray="4,3"/>' +
+            '<circle cx="150" cy="74" r="11.5" fill="' + bodyCol + '" opacity="0.84"/>' +
+            '<line x1="150" y1="88" x2="150" y2="142" stroke="' + muscleCol + '" stroke-width="11.5" stroke-linecap="round"/>' +
+            (svgType === 'cable_kneel_pull_svg'
+              ? '<line x1="150" y1="142" x2="174" y2="168" stroke="' + bodyCol + '" stroke-width="8" stroke-linecap="round"/>' +
+                '<line x1="174" y1="168" x2="140" y2="168" stroke="' + bodyCol + '" stroke-width="7" stroke-linecap="round"/>'
+              : '<line x1="150" y1="142" x2="138" y2="174" stroke="' + bodyCol + '" stroke-width="7.5" stroke-linecap="round"/>' +
+                '<line x1="150" y1="142" x2="168" y2="174" stroke="' + bodyCol + '" stroke-width="7.5" stroke-linecap="round"/>') +
+            '<line x1="150" y1="98" x2="190" y2="104" stroke="' + muscleCol + '" stroke-width="6.5" stroke-linecap="round"/>' +
+            '<path d="M 232 94 L 184 104" stroke="' + muscleCol + '" stroke-width="3.5"/>' +
+            '<polygon points="176,106 189,98 187,110" fill="' + muscleCol + '"/>' +
+            '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">' +
+              (svgType === 'cable_kneel_pull_svg' ? '滑輪校最高跪墊穩定 · 沉肩將手肘壓向肋骨兩側' : (svgType === 'cable_rear_fly_svg' ? '左右威也交叉握 · 手肘微曲向兩側拉開強化後膊' : '滑輪校齊胸腹高度 · 沉肩手肘貼身拉向肚臍夾背')) +
+            '</text>';
+        } else if (svgType === 'assisted_pullup_svg') {
+          g =
+            '<rect x="122" y="38" width="9" height="138" rx="3" fill="' + structCol + '" opacity="0.55"/>' +
+            '<line x1="122" y1="44" x2="236" y2="44" stroke="' + structCol + '" stroke-width="7" stroke-linecap="round"/>' +
+            '<rect x="174" y="148" width="52" height="10" rx="4" fill="' + knobCol + '"/>' +
+            '<line x1="128" y1="153" x2="174" y2="153" stroke="' + structCol + '" stroke-width="5"/>' +
+            '<circle cx="198" cy="76" r="11" fill="' + bodyCol + '" opacity="0.84"/>' +
+            '<line x1="198" y1="89" x2="198" y2="128" stroke="' + muscleCol + '" stroke-width="12" stroke-linecap="round"/>' +
+            '<line x1="198" y1="128" x2="198" y2="148" stroke="' + bodyCol + '" stroke-width="8.5" stroke-linecap="round"/>' +
+            '<line x1="168" y1="46" x2="190" y2="94" stroke="' + bodyCol + '" stroke-width="6" stroke-linecap="round"/>' +
+            '<line x1="228" y1="46" x2="206" y2="94" stroke="' + bodyCol + '" stroke-width="6" stroke-linecap="round"/>' +
+            '<path d="M 258 144 L 258 76" stroke="' + muscleCol + '" stroke-width="3.5"/>' +
+            '<polygon points="258,68 252,80 264,80" fill="' + muscleCol + '"/>' +
+            '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">雙膝跪穩輔助墊（插越重越輕鬆）· 沉肩拉胸近桿</text>';
+        } else if (svgType === 'smith_press_svg') {
+          g =
+            '<line x1="186" y1="38" x2="186" y2="174" stroke="' + structCol + '" stroke-width="5" opacity="0.65"/>' +
+            '<line x1="202" y1="38" x2="202" y2="174" stroke="' + structCol + '" stroke-width="3" stroke-dasharray="4,4" opacity="0.45"/>' +
+            '<rect x="178" y="114" width="16" height="7" rx="2" fill="' + knobCol + '"/>' +
+            '<rect x="116" y="138" width="136" height="10" rx="4" fill="' + structCol + '" opacity="0.6"/>' +
+            '<line x1="138" y1="148" x2="138" y2="174" stroke="' + structCol + '" stroke-width="6" opacity="0.55"/>' +
+            '<line x1="230" y1="148" x2="230" y2="174" stroke="' + structCol + '" stroke-width="6" opacity="0.55"/>' +
+            '<circle cx="134" cy="126" r="10.5" fill="' + bodyCol + '" opacity="0.84"/>' +
+            '<line x1="146" y1="130" x2="222" y2="130" stroke="' + bodyCol + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<ellipse cx="184" cy="124" rx="16" ry="8" fill="' + muscleCol + '"/>' +
+            '<line x1="186" y1="124" x2="186" y2="76" stroke="' + muscleCol + '" stroke-width="6.5" stroke-linecap="round"/>' +
+            '<circle cx="186" cy="74" r="8.5" fill="' + structCol + '"/>' +
+            '<path d="M 234 114 L 234 66" stroke="' + muscleCol + '" stroke-width="3.5"/>' +
+            '<polygon points="234,58 228,70 240,70" fill="' + muscleCol + '"/>' +
+            '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">先校安全擋鈎 · 橫槓對正下胸線 · 推完轉腕扣實</text>';
+        } else if (svgType === 'smith_vpush_svg') {
+          g =
+            '<line x1="196" y1="36" x2="196" y2="174" stroke="' + structCol + '" stroke-width="5" opacity="0.65"/>' +
+            '<rect x="188" y="102" width="16" height="7" rx="2" fill="' + knobCol + '"/>' +
+            '<line x1="158" y1="88" x2="168" y2="160" stroke="' + structCol + '" stroke-width="9" stroke-linecap="round" opacity="0.58"/>' +
+            '<rect x="162" y="156" width="44" height="9" rx="4" fill="' + structCol + '" opacity="0.58"/>' +
+            '<circle cx="178" cy="88" r="11" fill="' + bodyCol + '" opacity="0.84"/>' +
+            '<line x1="180" y1="102" x2="182" y2="152" stroke="' + bodyCol + '" stroke-width="9" stroke-linecap="round"/>' +
+            '<circle cx="186" cy="104" r="9.5" fill="' + muscleCol + '"/>' +
+            '<line x1="186" y1="104" x2="196" y2="56" stroke="' + muscleCol + '" stroke-width="6.5" stroke-linecap="round"/>' +
+            '<circle cx="196" cy="54" r="7.5" fill="' + structCol + '"/>' +
+            '<path d="M 232 112 L 232 54" stroke="' + muscleCol + '" stroke-width="3.5"/>' +
+            '<polygon points="232,46 226,58 238,58" fill="' + muscleCol + '"/>' +
+            '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">80° 靠背凳貼背 · 橫槓於面頰前方上下推唔放頸後</text>';
+        } else if (svgType === 'smith_squat_svg') {
+          g =
+            '<line x1="172" y1="36" x2="172" y2="176" stroke="' + structCol + '" stroke-width="5.5" opacity="0.65"/>' +
+            '<rect x="164" y="136" width="16" height="7" rx="2" fill="' + knobCol + '"/>' +
+            '<circle cx="182" cy="64" r="11" fill="' + bodyCol + '" opacity="0.84"/>' +
+            '<circle cx="172" cy="80" r="7.5" fill="' + structCol + '"/>' +
+            '<line x1="174" y1="80" x2="156" y2="124" stroke="' + bodyCol + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<line x1="156" y1="124" x2="202" y2="126" stroke="' + muscleCol + '" stroke-width="11" stroke-linecap="round"/>' +
+            '<line x1="202" y1="126" x2="204" y2="172" stroke="' + bodyCol + '" stroke-width="8.5" stroke-linecap="round"/>' +
+            '<path d="M 244 146 L 244 74" stroke="' + muscleCol + '" stroke-width="3.5"/>' +
+            '<polygon points="244,66 238,78 250,78" fill="' + muscleCol + '"/>' +
+            '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">校好底部安全擋塊 · 雙腳微向前踏半步護膝深蹲</text>';
+        } else if (svgType === 'pec_deck_rear_svg') {
+          g =
+            '<rect x="184" y="66" width="12" height="92" rx="4" fill="' + structCol + '" opacity="0.6"/>' +
+            '<circle cx="190" cy="54" r="6" fill="' + knobCol + '"/>' +
+            '<circle cx="166" cy="74" r="11.5" fill="' + bodyCol + '" opacity="0.84"/>' +
+            '<line x1="170" y1="88" x2="170" y2="152" stroke="' + muscleCol + '" stroke-width="11" stroke-linecap="round"/>' +
+            '<line x1="174" y1="98" x2="246" y2="96" stroke="' + structCol + '" stroke-width="5" stroke-dasharray="4,3"/>' +
+            '<line x1="170" y1="98" x2="116" y2="104" stroke="' + muscleCol + '" stroke-width="7" stroke-linecap="round"/>' +
+            '<path d="M 232 80 Q 176 68 124 88" stroke="' + muscleCol + '" stroke-width="3.5" fill="none"/>' +
+            '<polygon points="116,91 129,92 125,81" fill="' + muscleCol + '"/>' +
+            '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">反轉坐心口貼實椅墊 · 沉肩向身後兩側拉開練後膊</text>';
+        } else if (svgType === 'leg_press_high_svg') {
+          g =
+            '<line x1="85" y1="112" x2="135" y2="164" stroke="' + structCol + '" stroke-width="11" stroke-linecap="round" opacity="0.55"/>' +
+            '<line x1="135" y1="164" x2="180" y2="164" stroke="' + structCol + '" stroke-width="9" stroke-linecap="round" opacity="0.55"/>' +
+            '<circle cx="102" cy="94" r="11.5" fill="' + bodyCol + '" opacity="0.82"/>' +
+            '<line x1="110" y1="108" x2="145" y2="154" stroke="' + bodyCol + '" stroke-width="9" stroke-linecap="round"/>' +
+            '<circle cx="146" cy="154" r="9.5" fill="' + muscleCol + '"/>' +
+            '<line x1="145" y1="154" x2="188" y2="98" stroke="' + muscleCol + '" stroke-width="11" stroke-linecap="round"/>' +
+            '<line x1="188" y1="98" x2="246" y2="98" stroke="' + bodyCol + '" stroke-width="8.5" stroke-linecap="round"/>' +
+            '<line x1="254" y1="78" x2="238" y2="158" stroke="' + structCol + '" stroke-width="9" stroke-linecap="round"/>' +
+            '<circle cx="248" cy="96" r="6.5" fill="' + knobCol + '"/>' +
+            '<path d="M 264 114 L 310 96" stroke="' + muscleCol + '" stroke-width="3.5"/>' +
+            '<polygon points="318,93 304,91 309,103" fill="' + muscleCol + '"/>' +
+            '<text x="198" y="192" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">雙腳移高至踏板上半部 · 重點用腳踭推激活臀後腿</text>';
+        } else if (svgType === 'db_bench_svg' || svgType === 'db_fly_svg') {
+          const isFly = svgType === 'db_fly_svg';
+          g =
+            '<rect x="112" y="140" width="152" height="10" rx="4" fill="' + structCol + '" opacity="0.6"/>' +
+            '<line x1="134" y1="150" x2="134" y2="174" stroke="' + structCol + '" stroke-width="6" opacity="0.55"/>' +
+            '<line x1="242" y1="150" x2="242" y2="174" stroke="' + structCol + '" stroke-width="6" opacity="0.55"/>' +
+            '<circle cx="128" cy="126" r="10.5" fill="' + bodyCol + '" opacity="0.84"/>' +
+            '<line x1="142" y1="130" x2="232" y2="130" stroke="' + bodyCol + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<ellipse cx="178" cy="124" rx="16" ry="8" fill="' + muscleCol + '"/>' +
+            (isFly
+              ? '<path d="M 134 98 Q 156 64 174 72" stroke="' + muscleCol + '" stroke-width="5.5" fill="none" stroke-linecap="round"/>' +
+                '<path d="M 222 98 Q 200 64 182 72" stroke="' + muscleCol + '" stroke-width="5.5" fill="none" stroke-linecap="round"/>' +
+                '<rect x="124" y="92" width="16" height="8" rx="2" fill="' + knobCol + '"/>' +
+                '<rect x="216" y="92" width="16" height="8" rx="2" fill="' + knobCol + '"/>' +
+                '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">平躺手肘微曲鎖定 · 圓弧打開至齊肩再用胸肌合攏</text>'
+              : '<line x1="178" y1="124" x2="178" y2="72" stroke="' + muscleCol + '" stroke-width="7" stroke-linecap="round"/>' +
+                '<rect x="166" y="64" width="24" height="9" rx="3" fill="' + knobCol + '"/>' +
+                '<path d="M 212 114 L 212 68" stroke="' + muscleCol + '" stroke-width="3.5"/>' +
+                '<polygon points="212,60 206,72 218,72" fill="' + muscleCol + '"/>' +
+                '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">肩胛微收貼實平凳 · 手肘 45°–60° 八字握推起啞鈴</text>');
+        } else if (svgType === 'db_row_svg' || svgType === 'cs_db_row_svg') {
+          const isCs = svgType === 'cs_db_row_svg';
+          g = isCs
+            ? '<line x1="126" y1="148" x2="232" y2="92" stroke="' + structCol + '" stroke-width="10" stroke-linecap="round" opacity="0.58"/>' +
+              '<line x1="214" y1="102" x2="232" y2="172" stroke="' + structCol + '" stroke-width="6" opacity="0.55"/>' +
+              '<circle cx="244" cy="78" r="10.5" fill="' + bodyCol + '" opacity="0.84"/>' +
+              '<line x1="234" y1="86" x2="162" y2="124" stroke="' + muscleCol + '" stroke-width="11" stroke-linecap="round"/>' +
+              '<line x1="162" y1="124" x2="124" y2="170" stroke="' + bodyCol + '" stroke-width="8" stroke-linecap="round"/>' +
+              '<line x1="214" y1="98" x2="196" y2="146" stroke="' + muscleCol + '" stroke-width="6.5" stroke-linecap="round"/>' +
+              '<rect x="184" y="146" width="24" height="9" rx="3" fill="' + knobCol + '"/>' +
+              '<path d="M 224 148 L 208 112" stroke="' + muscleCol + '" stroke-width="3.5"/>' +
+              '<polygon points="204,104 204,117 215,112" fill="' + muscleCol + '"/>' +
+              '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">心口貼實 30°–45° 斜凳零傷腰 · 手肘向後拉夾緊中背</text>'
+            : '<rect x="132" y="138" width="128" height="9" rx="4" fill="' + structCol + '" opacity="0.6"/>' +
+              '<line x1="148" y1="147" x2="148" y2="174" stroke="' + structCol + '" stroke-width="6" opacity="0.55"/>' +
+              '<line x1="244" y1="147" x2="244" y2="174" stroke="' + structCol + '" stroke-width="6" opacity="0.55"/>' +
+              '<circle cx="244" cy="88" r="10.5" fill="' + bodyCol + '" opacity="0.84"/>' +
+              '<line x1="232" y1="94" x2="162" y2="98" stroke="' + muscleCol + '" stroke-width="11" stroke-linecap="round"/>' +
+              '<line x1="224" y1="96" x2="228" y2="138" stroke="' + bodyCol + '" stroke-width="6" stroke-linecap="round"/>' +
+              '<line x1="162" y1="98" x2="168" y2="138" stroke="' + bodyCol + '" stroke-width="7.5" stroke-linecap="round"/>' +
+              '<line x1="162" y1="98" x2="132" y2="172" stroke="' + bodyCol + '" stroke-width="7.5" stroke-linecap="round"/>' +
+              '<line x1="202" y1="98" x2="186" y2="132" stroke="' + muscleCol + '" stroke-width="6.5" stroke-linecap="round"/>' +
+              '<rect x="174" y="130" width="24" height="9" rx="3" fill="' + knobCol + '"/>' +
+              '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">一手一膝撐穩平凳腰背打平 · 啞鈴向後拉向褲袋位</text>';
+        } else if (svgType === 'db_vpush_svg' || svgType === 'db_lat_raise_svg' || svgType === 'db_rear_fly_svg') {
+          g = svgType === 'db_vpush_svg'
+            ? '<line x1="162" y1="86" x2="170" y2="160" stroke="' + structCol + '" stroke-width="9" stroke-linecap="round" opacity="0.58"/>' +
+              '<rect x="166" y="156" width="46" height="9" rx="4" fill="' + structCol + '" opacity="0.58"/>' +
+              '<circle cx="184" cy="86" r="11" fill="' + bodyCol + '" opacity="0.84"/>' +
+              '<line x1="184" y1="100" x2="186" y2="152" stroke="' + bodyCol + '" stroke-width="9" stroke-linecap="round"/>' +
+              '<circle cx="188" cy="102" r="9.5" fill="' + muscleCol + '"/>' +
+              '<line x1="188" y1="102" x2="196" y2="54" stroke="' + muscleCol + '" stroke-width="6.5" stroke-linecap="round"/>' +
+              '<rect x="184" y="46" width="24" height="8" rx="3" fill="' + knobCol + '"/>' +
+              '<path d="M 232 110 L 232 54" stroke="' + muscleCol + '" stroke-width="3.5"/>' +
+              '<polygon points="232,46 226,58 238,58" fill="' + muscleCol + '"/>' +
+              '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">靠背校 75°–80° 貼背 · 手肘微向前 30° 穩推啞鈴</text>'
+            : '<circle cx="198" cy="68" r="11.5" fill="' + bodyCol + '" opacity="0.84"/>' +
+              '<line x1="198" y1="82" x2="198" y2="142" stroke="' + bodyCol + '" stroke-width="9.5" stroke-linecap="round"/>' +
+              '<line x1="198" y1="142" x2="184" y2="174" stroke="' + bodyCol + '" stroke-width="7.5" stroke-linecap="round"/>' +
+              '<line x1="198" y1="142" x2="212" y2="174" stroke="' + bodyCol + '" stroke-width="7.5" stroke-linecap="round"/>' +
+              '<circle cx="184" cy="92" r="8" fill="' + muscleCol + '"/>' +
+              '<circle cx="212" cy="92" r="8" fill="' + muscleCol + '"/>' +
+              '<line x1="184" y1="92" x2="124" y2="90" stroke="' + muscleCol + '" stroke-width="6" stroke-linecap="round"/>' +
+              '<line x1="212" y1="92" x2="272" y2="90" stroke="' + muscleCol + '" stroke-width="6" stroke-linecap="round"/>' +
+              '<rect x="110" y="85" width="16" height="8" rx="2" fill="' + knobCol + '"/>' +
+              '<rect x="270" y="85" width="16" height="8" rx="2" fill="' + knobCol + '"/>' +
+              '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">' +
+                (svgType === 'db_rear_fly_svg' ? '上身俯前或趴斜凳 · 輕啞鈴向兩側打開強化後膊' : '沉肩唔聳膊 · 輕啞鈴向左右推開至齊肩高度停半秒') +
+              '</text>';
+        } else if (svgType === 'lunge_stepup_svg') {
+          g =
+            '<rect x="208" y="152" width="56" height="22" rx="4" fill="' + structCol + '" opacity="0.48"/>' +
+            '<circle cx="190" cy="60" r="11" fill="' + bodyCol + '" opacity="0.84"/>' +
+            '<line x1="190" y1="74" x2="188" y2="120" stroke="' + bodyCol + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<line x1="188" y1="120" x2="228" y2="122" stroke="' + muscleCol + '" stroke-width="10.5" stroke-linecap="round"/>' +
+            '<line x1="228" y1="122" x2="228" y2="152" stroke="' + muscleCol + '" stroke-width="8.5" stroke-linecap="round"/>' +
+            '<line x1="188" y1="120" x2="154" y2="148" stroke="' + bodyCol + '" stroke-width="8.5" stroke-linecap="round"/>' +
+            '<line x1="154" y1="148" x2="132" y2="172" stroke="' + bodyCol + '" stroke-width="7.5" stroke-linecap="round"/>' +
+            '<rect x="176" y="124" width="22" height="8" rx="2" fill="' + knobCol + '"/>' +
+            '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">雙腳保持肩闊分腿 · 前小腿大致垂直全腳掌踩實推起</text>';
+        } else if (svgType === 'incline_pushup_svg') {
+          g =
+            '<rect x="226" y="114" width="46" height="56" rx="6" fill="' + structCol + '" opacity="0.52"/>' +
+            '<circle cx="232" cy="114" r="6" fill="' + knobCol + '"/>' +
+            '<circle cx="222" cy="78" r="10.5" fill="' + bodyCol + '" opacity="0.84"/>' +
+            '<line x1="214" y1="88" x2="122" y2="168" stroke="' + bodyCol + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<ellipse cx="196" cy="102" rx="14" ry="8" transform="rotate(-38 196 102)" fill="' + muscleCol + '"/>' +
+            '<line x1="204" y1="96" x2="230" y2="114" stroke="' + muscleCol + '" stroke-width="6.5" stroke-linecap="round"/>' +
+            '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">雙手扶穩橫槓或凳邊 · 頭背臀腳成一直線手肘 45° 推起</text>';
+        } else if (svgType === 'inverted_row_svg') {
+          g =
+            '<line x1="184" y1="42" x2="184" y2="174" stroke="' + structCol + '" stroke-width="5.5" opacity="0.6"/>' +
+            '<circle cx="184" cy="92" r="8" fill="' + knobCol + '"/>' +
+            '<circle cx="146" cy="110" r="10.5" fill="' + bodyCol + '" opacity="0.84"/>' +
+            '<line x1="156" y1="118" x2="262" y2="168" stroke="' + muscleCol + '" stroke-width="10" stroke-linecap="round"/>' +
+            '<line x1="172" y1="124" x2="184" y2="94" stroke="' + muscleCol + '" stroke-width="6.5" stroke-linecap="round"/>' +
+            '<path d="M 146 86 L 166 70" stroke="' + muscleCol + '" stroke-width="3.5"/>' +
+            '<polygon points="173,65 160,68 168,77" fill="' + muscleCol + '"/>' +
+            '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">扣實低槓仰臥槓下 · 收腹挺臀將下胸拉近橫槓夾背</text>';
+        } else if (svgType === 'core_plank_svg') {
+          g =
+            '<line x1="94" y1="166" x2="302" y2="166" stroke="' + structCol + '" stroke-width="5" stroke-linecap="round" opacity="0.5"/>' +
+            '<circle cx="256" cy="118" r="10.5" fill="' + bodyCol + '" opacity="0.84"/>' +
+            '<line x1="244" y1="124" x2="124" y2="148" stroke="' + muscleCol + '" stroke-width="11" stroke-linecap="round"/>' +
+            '<line x1="234" y1="126" x2="234" y2="162" stroke="' + bodyCol + '" stroke-width="6.5" stroke-linecap="round"/>' +
+            '<line x1="234" y1="162" x2="258" y2="162" stroke="' + bodyCol + '" stroke-width="6" stroke-linecap="round"/>' +
+            '<line x1="124" y1="148" x2="118" y2="164" stroke="' + bodyCol + '" stroke-width="7" stroke-linecap="round"/>' +
+            '<circle cx="186" cy="136" r="6" fill="' + knobCol + '"/>' +
+            '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">收緊深層腹橫肌與臀部 · 腰背平直唔塌腰（或仰臥死蟲式）</text>';
+        } else if (svgType === 'treadmill_run_svg' || svgType === 'outdoor_run_svg') {
+          const isOutdoor = svgType === 'outdoor_run_svg';
+          g =
+            (isOutdoor
+              ? '<line x1="88" y1="168" x2="308" y2="168" stroke="' + structCol + '" stroke-width="5" stroke-dasharray="10,6" opacity="0.55"/>'
+              : '<line x1="96" y1="170" x2="288" y2="162" stroke="' + structCol + '" stroke-width="9" stroke-linecap="round" opacity="0.65"/>' +
+                '<line x1="262" y1="162" x2="276" y2="82" stroke="' + structCol + '" stroke-width="6" stroke-linecap="round" opacity="0.6"/>' +
+                '<rect x="262" y="72" width="26" height="14" rx="3" fill="' + knobCol + '"/>') +
+            '<circle cx="196" cy="64" r="11" fill="' + bodyCol + '" opacity="0.85"/>' +
+            '<line x1="194" y1="78" x2="188" y2="120" stroke="' + bodyCol + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<line x1="188" y1="120" x2="214" y2="140" stroke="' + muscleCol + '" stroke-width="9" stroke-linecap="round"/>' +
+            '<line x1="214" y1="140" x2="204" y2="163" stroke="' + muscleCol + '" stroke-width="8" stroke-linecap="round"/>' +
+            '<line x1="188" y1="120" x2="162" y2="142" stroke="' + bodyCol + '" stroke-width="8.5" stroke-linecap="round"/>' +
+            '<line x1="162" y1="142" x2="144" y2="132" stroke="' + bodyCol + '" stroke-width="7.5" stroke-linecap="round"/>' +
+            '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">' +
+              (isOutdoor ? '戶外慢跑或急步行 · 細步高步頻維持 Zone 2 順暢呼吸' : '坡度設 1.0% 護膝 · 細步落於重心下方 · 跑完慢行 3 分鐘散熱') +
+            '</text>';
+        } else if (svgType === 'elliptical_svg') {
+          g =
+            '<ellipse cx="212" cy="156" rx="64" ry="14" fill="none" stroke="' + structCol + '" stroke-width="4" stroke-dasharray="5,4" opacity="0.55"/>' +
+            '<line x1="248" y1="166" x2="236" y2="66" stroke="' + structCol + '" stroke-width="5.5" stroke-linecap="round" opacity="0.65"/>' +
+            '<circle cx="182" cy="62" r="11" fill="' + bodyCol + '" opacity="0.85"/>' +
+            '<line x1="182" y1="76" x2="182" y2="122" stroke="' + bodyCol + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<line x1="184" y1="92" x2="236" y2="86" stroke="' + muscleCol + '" stroke-width="6" stroke-linecap="round"/>' +
+            '<line x1="182" y1="122" x2="206" y2="154" stroke="' + muscleCol + '" stroke-width="9" stroke-linecap="round"/>' +
+            '<line x1="182" y1="122" x2="162" y2="158" stroke="' + bodyCol + '" stroke-width="8.5" stroke-linecap="round"/>' +
+            '<rect x="194" y="152" width="26" height="7" rx="3" fill="' + knobCol + '"/>' +
+            '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">腳踭全程貼實踏板零衝擊 · 手腳一推一拉維持 Zone 2</text>';
+        } else if (svgType === 'stairmaster_svg') {
+          g =
+            '<path d="M 122 172 L 162 172 L 162 150 L 202 150 L 202 128 L 242 128 L 242 106 L 278 106" stroke="' + structCol + '" stroke-width="7" fill="none" stroke-linejoin="round" opacity="0.65"/>' +
+            '<circle cx="196" cy="54" r="11" fill="' + bodyCol + '" opacity="0.85"/>' +
+            '<line x1="196" y1="68" x2="190" y2="110" stroke="' + bodyCol + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<line x1="190" y1="110" x2="216" y2="126" stroke="' + muscleCol + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<line x1="190" y1="110" x2="178" y2="148" stroke="' + muscleCol + '" stroke-width="9" stroke-linecap="round"/>' +
+            '<circle cx="216" cy="126" r="5.5" fill="' + knobCol + '"/>' +
+            '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">全腳掌踩穩梯級靠臀腿推起 · 手指輕扶切勿趴喺扶手借力</text>';
+        } else if (svgType === 'sbike_zone2_svg') {
+          g =
+            '<circle cx="152" cy="152" r="20" fill="none" stroke="' + structCol + '" stroke-width="5" opacity="0.55"/>' +
+            '<circle cx="244" cy="152" r="22" fill="none" stroke="' + structCol + '" stroke-width="6" opacity="0.6"/>' +
+            '<line x1="168" y1="108" x2="188" y2="152" stroke="' + structCol + '" stroke-width="6" opacity="0.6"/>' +
+            '<line x1="234" y1="88" x2="244" y2="152" stroke="' + structCol + '" stroke-width="6" opacity="0.6"/>' +
+            '<rect x="156" y="104" width="24" height="8" rx="4" fill="' + knobCol + '"/>' +
+            '<circle cx="182" cy="64" r="11" fill="' + bodyCol + '" opacity="0.85"/>' +
+            '<line x1="180" y1="78" x2="170" y2="106" stroke="' + bodyCol + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<line x1="182" y1="86" x2="230" y2="88" stroke="' + bodyCol + '" stroke-width="6" stroke-linecap="round"/>' +
+            '<line x1="170" y1="106" x2="196" y2="132" stroke="' + muscleCol + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<line x1="196" y1="132" x2="188" y2="156" stroke="' + muscleCol + '" stroke-width="8.5" stroke-linecap="round"/>' +
+            '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">座墊校齊盆骨（踩到底微曲）· 75–85 轉穩態 Zone 2 有氧</text>';
+        } else if (svgType === 'rowing_erg_svg') {
+          g =
+            '<circle cx="278" cy="134" r="22" fill="none" stroke="' + structCol + '" stroke-width="6" opacity="0.6"/>' +
+            '<line x1="104" y1="156" x2="262" y2="156" stroke="' + structCol + '" stroke-width="6" stroke-linecap="round" opacity="0.58"/>' +
+            '<rect x="134" y="146" width="22" height="8" rx="3" fill="' + knobCol + '"/>' +
+            '<circle cx="136" cy="88" r="11" fill="' + bodyCol + '" opacity="0.85"/>' +
+            '<line x1="138" y1="102" x2="145" y2="144" stroke="' + muscleCol + '" stroke-width="10.5" stroke-linecap="round"/>' +
+            '<line x1="145" y1="144" x2="194" y2="132" stroke="' + muscleCol + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<line x1="194" y1="132" x2="236" y2="152" stroke="' + bodyCol + '" stroke-width="8" stroke-linecap="round"/>' +
+            '<line x1="145" y1="114" x2="256" y2="122" stroke="' + structCol + '" stroke-width="2.5" stroke-dasharray="4,3"/>' +
+            '<path d="M 218 102 L 166 102" stroke="' + muscleCol + '" stroke-width="3.5"/>' +
+            '<polygon points="158,102 170,96 170,108" fill="' + muscleCol + '"/>' +
+            '<text x="198" y="194" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">風阻校 4–6 格 · 發力次序：先蹬腿 → 微後傾 → 拉柄至下胸</text>';
+        } else if (svgType === 'hs_iso_row_svg') {
+          g =
+            '<line x1="92" y1="178" x2="310" y2="178" stroke="' + structCol + '" stroke-width="5" stroke-linecap="round" opacity="0.5"/>' +
+            '<line x1="238" y1="48" x2="266" y2="178" stroke="' + structCol + '" stroke-width="7" stroke-linecap="round" opacity="0.65"/>' +
+            '<line x1="238" y1="48" x2="206" y2="178" stroke="' + structCol + '" stroke-width="6" stroke-linecap="round" opacity="0.5"/>' +
+            '<circle cx="238" cy="54" r="6" fill="' + knobCol + '"/>' +
+            '<path d="M 238 54 L 222 132 L 268 148" fill="none" stroke="' + bodyCol + '" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.78"/>' +
+            '<line x1="222" y1="102" x2="184" y2="102" stroke="' + structCol + '" stroke-width="5" stroke-linecap="round"/>' +
+            '<circle cx="268" cy="148" r="19" fill="' + bodyCol + '" opacity="0.82"/>' +
+            '<circle cx="268" cy="148" r="6" fill="' + frameBg + '"/>' +
+            '<rect x="166" y="84" width="11" height="50" rx="5" fill="' + knobCol + '"/>' +
+            '<rect x="112" y="142" width="44" height="10" rx="4" fill="' + structCol + '" opacity="0.7"/>' +
+            '<circle cx="132" cy="158" r="5" fill="' + knobCol + '"/>' +
+            '<line x1="194" y1="164" x2="212" y2="176" stroke="' + structCol + '" stroke-width="6" stroke-linecap="round"/>' +
+            '<circle cx="144" cy="70" r="11.5" fill="' + bodyCol + '" opacity="0.86"/>' +
+            '<line x1="146" y1="84" x2="138" y2="140" stroke="' + muscleCol + '" stroke-width="12" stroke-linecap="round"/>' +
+            '<line x1="138" y1="140" x2="172" y2="152" stroke="' + bodyCol + '" stroke-width="8" stroke-linecap="round" opacity="0.78"/>' +
+            '<line x1="172" y1="152" x2="198" y2="170" stroke="' + bodyCol + '" stroke-width="7.5" stroke-linecap="round" opacity="0.78"/>' +
+            '<path d="M 184 102 L 154 106 L 146 92" fill="none" stroke="' + muscleCol + '" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M 192 84 L 154 84" stroke="' + muscleCol + '" stroke-width="3.5" stroke-dasharray="4,3"/>' +
+            '<polygon points="145,84 156,78 156,90" fill="' + muscleCol + '"/>' +
+            '<text x="198" y="196" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">空桿 5.4kg/邊 · 下胸貼實胸墊 · 分動夾緊肩胛</text>';
+        } else if (svgType === 'hs_iso_pulldown_svg') {
+          g =
+            '<line x1="88" y1="178" x2="312" y2="178" stroke="' + structCol + '" stroke-width="5" stroke-linecap="round" opacity="0.5"/>' +
+            '<line x1="142" y1="78" x2="118" y2="178" stroke="' + structCol + '" stroke-width="6.5" stroke-linecap="round" opacity="0.62"/>' +
+            '<line x1="172" y1="84" x2="172" y2="178" stroke="' + structCol + '" stroke-width="6" stroke-linecap="round" opacity="0.55"/>' +
+            '<circle cx="116" cy="146" r="14" fill="' + structCol + '" opacity="0.55"/>' +
+            '<circle cx="164" cy="86" r="6" fill="' + knobCol + '"/>' +
+            '<line x1="126" y1="118" x2="232" y2="44" stroke="' + bodyCol + '" stroke-width="6" stroke-linecap="round" opacity="0.82"/>' +
+            '<path d="M 228 44 Q 242 42 248 52" fill="none" stroke="' + knobCol + '" stroke-width="5.5" stroke-linecap="round"/>' +
+            '<circle cx="128" cy="118" r="18" fill="' + bodyCol + '" opacity="0.84"/>' +
+            '<circle cx="128" cy="118" r="5.5" fill="' + frameBg + '"/>' +
+            '<path d="M 244 96 L 280 96 L 280 178" fill="none" stroke="' + structCol + '" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.68"/>' +
+            '<rect x="236" y="92" width="10" height="44" rx="4" fill="' + knobCol + '"/>' +
+            '<rect x="242" y="136" width="32" height="8" rx="4" fill="' + knobCol + '"/>' +
+            '<rect x="202" y="148" width="40" height="9" rx="4" fill="' + structCol + '" opacity="0.72"/>' +
+            '<circle cx="220" cy="84" r="11" fill="' + bodyCol + '" opacity="0.86"/>' +
+            '<line x1="220" y1="97" x2="222" y2="146" stroke="' + muscleCol + '" stroke-width="12" stroke-linecap="round"/>' +
+            '<line x1="222" y1="146" x2="256" y2="146" stroke="' + bodyCol + '" stroke-width="8" stroke-linecap="round" opacity="0.78"/>' +
+            '<line x1="256" y1="146" x2="258" y2="176" stroke="' + bodyCol + '" stroke-width="7.5" stroke-linecap="round" opacity="0.78"/>' +
+            '<path d="M 244 52 L 236 86 L 222 104" fill="none" stroke="' + muscleCol + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M 262 56 Q 268 88 252 114" fill="none" stroke="' + muscleCol + '" stroke-width="3.5" stroke-dasharray="4,3"/>' +
+            '<polygon points="248,120 250,108 260,114" fill="' + muscleCol + '"/>' +
+            '<text x="198" y="196" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">面向胸墊坐 · 壓穩大髀墊 · 反手弧線拉落身旁</text>';
+        } else if (svgType === 'hs_iso_high_row_svg') {
+          g =
+            '<line x1="88" y1="178" x2="312" y2="178" stroke="' + structCol + '" stroke-width="5" stroke-linecap="round" opacity="0.5"/>' +
+            '<line x1="258" y1="44" x2="282" y2="178" stroke="' + structCol + '" stroke-width="6.5" stroke-linecap="round" opacity="0.62"/>' +
+            '<line x1="226" y1="54" x2="226" y2="178" stroke="' + structCol + '" stroke-width="5.5" stroke-linecap="round" opacity="0.52"/>' +
+            '<circle cx="254" cy="48" r="6" fill="' + knobCol + '"/>' +
+            '<path d="M 164 46 L 254 48 L 278 112" fill="none" stroke="' + bodyCol + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.82"/>' +
+            '<path d="M 164 46 L 160 66 L 172 68" fill="none" stroke="' + knobCol + '" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<circle cx="278" cy="112" r="18" fill="' + bodyCol + '" opacity="0.84"/>' +
+            '<circle cx="278" cy="112" r="5.5" fill="' + frameBg + '"/>' +
+            '<rect x="176" y="96" width="10" height="42" rx="4" fill="' + knobCol + '"/>' +
+            '<rect x="148" y="136" width="30" height="8" rx="4" fill="' + knobCol + '"/>' +
+            '<rect x="122" y="148" width="40" height="9" rx="4" fill="' + structCol + '" opacity="0.72"/>' +
+            '<circle cx="148" cy="82" r="11" fill="' + bodyCol + '" opacity="0.86"/>' +
+            '<line x1="148" y1="95" x2="144" y2="146" stroke="' + muscleCol + '" stroke-width="12" stroke-linecap="round"/>' +
+            '<line x1="144" y1="146" x2="172" y2="146" stroke="' + bodyCol + '" stroke-width="8" stroke-linecap="round" opacity="0.78"/>' +
+            '<line x1="172" y1="146" x2="174" y2="176" stroke="' + bodyCol + '" stroke-width="7.5" stroke-linecap="round" opacity="0.78"/>' +
+            '<path d="M 164 66 L 154 96 L 136 112" fill="none" stroke="' + muscleCol + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<path d="M 146 60 L 120 98" stroke="' + muscleCol + '" stroke-width="3.5" stroke-dasharray="4,3"/>' +
+            '<polygon points="115,105 117,93 127,99" fill="' + muscleCol + '"/>' +
+            '<text x="198" y="196" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">正手握高柄 · 45°斜向後下拉 · 集中厚實上中背</text>';
+        } else if (svgType === 'hs_iso_chest_svg') {
+          g =
+            '<line x1="92" y1="178" x2="306" y2="178" stroke="' + structCol + '" stroke-width="5" stroke-linecap="round" opacity="0.5"/>' +
+            '<line x1="146" y1="40" x2="112" y2="178" stroke="' + structCol + '" stroke-width="6.5" stroke-linecap="round" opacity="0.62"/>' +
+            '<line x1="130" y1="62" x2="146" y2="146" stroke="' + structCol + '" stroke-width="11" stroke-linecap="round" opacity="0.65"/>' +
+            '<rect x="134" y="146" width="44" height="9" rx="4" fill="' + structCol + '" opacity="0.72"/>' +
+            '<circle cx="152" cy="160" r="5" fill="' + knobCol + '"/>' +
+            '<circle cx="150" cy="42" r="6" fill="' + knobCol + '"/>' +
+            '<path d="M 150 42 L 198 104 L 224 142" fill="none" stroke="' + bodyCol + '" stroke-width="6" stroke-linecap="round" opacity="0.8"/>' +
+            '<circle cx="224" cy="142" r="18" fill="' + bodyCol + '" opacity="0.84"/>' +
+            '<circle cx="224" cy="142" r="5.5" fill="' + frameBg + '"/>' +
+            '<circle cx="158" cy="70" r="11.5" fill="' + bodyCol + '" opacity="0.86"/>' +
+            '<line x1="156" y1="84" x2="148" y2="142" stroke="' + bodyCol + '" stroke-width="10" stroke-linecap="round" opacity="0.84"/>' +
+            '<ellipse cx="166" cy="102" rx="10" ry="13" fill="' + muscleCol + '" opacity="0.9"/>' +
+            '<line x1="148" y1="142" x2="184" y2="148" stroke="' + bodyCol + '" stroke-width="8" stroke-linecap="round" opacity="0.78"/>' +
+            '<line x1="184" y1="148" x2="192" y2="176" stroke="' + bodyCol + '" stroke-width="7.5" stroke-linecap="round" opacity="0.78"/>' +
+            '<line x1="162" y1="98" x2="218" y2="90" stroke="' + muscleCol + '" stroke-width="6.5" stroke-linecap="round"/>' +
+            '<circle cx="218" cy="90" r="5.5" fill="' + knobCol + '"/>' +
+            '<path d="M 230 88 L 284 78" stroke="' + muscleCol + '" stroke-width="3.5" stroke-dasharray="5,3"/>' +
+            '<polygon points="292,76 280,72 282,84" fill="' + muscleCol + '"/>' +
+            '<text x="198" y="196" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">獨立分動內收弧線 · 肩胛貼實靠背 · 肘微曲唔鎖死</text>';
+        } else if (svgType === 'hs_iso_shoulder_svg') {
+          g =
+            '<line x1="92" y1="178" x2="306" y2="178" stroke="' + structCol + '" stroke-width="5" stroke-linecap="round" opacity="0.5"/>' +
+            '<line x1="126" y1="68" x2="108" y2="178" stroke="' + structCol + '" stroke-width="6.5" stroke-linecap="round" opacity="0.62"/>' +
+            '<line x1="142" y1="84" x2="164" y2="150" stroke="' + structCol + '" stroke-width="11" stroke-linecap="round" opacity="0.68"/>' +
+            '<rect x="152" y="148" width="42" height="9" rx="4" fill="' + structCol + '" opacity="0.72"/>' +
+            '<circle cx="126" cy="96" r="6" fill="' + knobCol + '"/>' +
+            '<path d="M 114 142 L 126 96 L 194 74" fill="none" stroke="' + bodyCol + '" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>' +
+            '<circle cx="114" cy="144" r="17" fill="' + bodyCol + '" opacity="0.84"/>' +
+            '<circle cx="114" cy="144" r="5" fill="' + frameBg + '"/>' +
+            '<circle cx="164" cy="76" r="11" fill="' + bodyCol + '" opacity="0.86"/>' +
+            '<line x1="164" y1="90" x2="174" y2="146" stroke="' + bodyCol + '" stroke-width="10" stroke-linecap="round" opacity="0.84"/>' +
+            '<circle cx="170" cy="96" r="9.5" fill="' + muscleCol + '"/>' +
+            '<line x1="174" y1="146" x2="208" y2="150" stroke="' + bodyCol + '" stroke-width="8" stroke-linecap="round" opacity="0.78"/>' +
+            '<line x1="208" y1="150" x2="216" y2="176" stroke="' + bodyCol + '" stroke-width="7.5" stroke-linecap="round" opacity="0.78"/>' +
+            '<path d="M 170 96 L 194 94 L 196 64" fill="none" stroke="' + muscleCol + '" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<circle cx="196" cy="64" r="5" fill="' + knobCol + '"/>' +
+            '<path d="M 212 72 L 222 38" stroke="' + muscleCol + '" stroke-width="3.5" stroke-dasharray="4,3"/>' +
+            '<polygon points="225,30 216,40 227,43" fill="' + muscleCol + '"/>' +
+            '<text x="198" y="196" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">空桿 4.5kg/邊 · 40°微斜靠背護腰 · 對握推向頭頂</text>';
+        } else if (svgType === 'hs_linear_leg_svg') {
+          g =
+            '<line x1="78" y1="178" x2="318" y2="178" stroke="' + structCol + '" stroke-width="5" stroke-linecap="round" opacity="0.5"/>' +
+            '<line x1="112" y1="168" x2="282" y2="62" stroke="' + structCol + '" stroke-width="6.5" stroke-linecap="round" opacity="0.65"/>' +
+            '<line x1="268" y1="70" x2="292" y2="178" stroke="' + structCol + '" stroke-width="6" stroke-linecap="round" opacity="0.55"/>' +
+            '<line x1="88" y1="126" x2="126" y2="168" stroke="' + structCol + '" stroke-width="11" stroke-linecap="round" opacity="0.72"/>' +
+            '<line x1="126" y1="168" x2="152" y2="156" stroke="' + structCol + '" stroke-width="10" stroke-linecap="round" opacity="0.72"/>' +
+            '<line x1="202" y1="78" x2="228" y2="118" stroke="' + bodyCol + '" stroke-width="9" stroke-linecap="round" opacity="0.88"/>' +
+            '<circle cx="238" cy="76" r="19" fill="' + bodyCol + '" opacity="0.86"/>' +
+            '<circle cx="238" cy="76" r="6" fill="' + frameBg + '"/>' +
+            '<line x1="146" y1="154" x2="158" y2="136" stroke="' + knobCol + '" stroke-width="5.5" stroke-linecap="round"/>' +
+            '<circle cx="158" cy="136" r="5" fill="' + knobCol + '"/>' +
+            '<circle cx="104" cy="112" r="10.5" fill="' + bodyCol + '" opacity="0.86"/>' +
+            '<line x1="110" y1="124" x2="134" y2="156" stroke="' + bodyCol + '" stroke-width="10" stroke-linecap="round" opacity="0.84"/>' +
+            '<line x1="134" y1="156" x2="168" y2="116" stroke="' + muscleCol + '" stroke-width="11.5" stroke-linecap="round"/>' +
+            '<line x1="168" y1="116" x2="210" y2="102" stroke="' + muscleCol + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<path d="M 226 56 L 266 32" stroke="' + muscleCol + '" stroke-width="3.5" stroke-dasharray="5,3"/>' +
+            '<polygon points="274,27 261,28 267,38" fill="' + muscleCol + '"/>' +
+            '<text x="198" y="196" fill="' + captionCol + '" font-size="11" font-weight="600" text-anchor="middle">空架 53kg · 推起翻開雙邊安全扣 · 推到頂膝留微曲</text>';
         } else {
           g =
             '<circle cx="205" cy="70" r="11.5" fill="' + bodyCol + '" opacity="0.82"/>' +
@@ -8340,6 +9704,11 @@
         const cat = state.machineCategory || 'all';
         const allBtn = document.getElementById('mcat-all-btn');
         if (allBtn) allBtn.textContent = '全部器械 (' + MACHINES_DB.length + ')';
+        const hsBtn = document.getElementById('mcat-hammer-btn');
+        if (hsBtn) {
+          const hsCount = MACHINES_DB.filter(function (x) { return Boolean(x.isHammer); }).length;
+          hsBtn.textContent = 'Hammer Strength 專區 (' + hsCount + ')';
+        }
 
         document.querySelectorAll('.mcat-btn').forEach(function (btn) {
           btn.classList.toggle('active', btn.getAttribute('data-mcat') === cat);
@@ -8347,7 +9716,8 @@
 
         const filtered = MACHINES_DB.filter(function (m) {
           const matchCat = cat === 'all' ||
-            (cat === 'nodb_machine' ? (m.category !== 'free' && m.category !== 'bodyweight' && m.category !== 'cardio') : m.category === cat);
+            (cat === 'hammer' ? Boolean(m.isHammer) :
+              (cat === 'nodb_machine' ? (m.category !== 'free' && m.category !== 'bodyweight' && m.category !== 'cardio') : m.category === cat));
           const matchQ = !query ||
             m.name.toLowerCase().indexOf(query) !== -1 ||
             m.primaryMuscles.toLowerCase().indexOf(query) !== -1 ||
@@ -8397,8 +9767,19 @@
       }
 
       function openMachineModal(machineId) {
-        const m = MACHINES_DB.find(function (x) { return x.id === machineId; }) || MACHINES_DB[0];
+        const m = getTutorialRecord(machineId);
         currentModalMachineId = m.id;
+        const sec1El = document.getElementById('modal-sec1-heading');
+        if (sec1El) {
+          const kind = m.equipKind || m.category || 'machine';
+          sec1El.textContent = (kind === 'hammer_plate')
+            ? '1. 上機第一步：分清入餅工作桿、校位與計重方法'
+            : ((kind === 'cable_smith')
+              ? '1. 起始設定：校啱滑輪／安全擋鈎與企位'
+              : ((kind === 'free' || kind === 'bodyweight' || kind === 'cardio' || m.isCardio)
+                ? '1. 起始準備與動作設定'
+                : '1. 坐低第一步：校啱調校掣與座椅位置'));
+        }
 
         document.getElementById('modal-machine-pattern').textContent = m.pattern;
         document.getElementById('modal-machine-title').textContent = m.name;
@@ -8431,9 +9812,7 @@
           }).join('');
           mSubsBox.querySelectorAll('[data-modal-jump-sub]').forEach(function (btn) {
             btn.addEventListener('click', function () {
-              const sid = btn.getAttribute('data-modal-jump-sub');
-              const sMeta = getExerciseMeta(sid);
-              openMachineModal(sMeta.machineRef || sid);
+              openMachineModal(btn.getAttribute('data-modal-jump-sub'));
             });
           });
         }
@@ -9268,10 +10647,9 @@
         });
 
         // Export clean, GitHub-Pages-ready single-file index.html with selected icon & app name baked directly into <head>!
-        document.getElementById('btn-export-github-index').addEventListener('click', function () {
+        function downloadCleanGitHubIndexHtml() {
           applyIconStudioToHead();
           const cloneDoc = document.documentElement.cloneNode(true);
-          // Hide transient drawers/modals/toasts in exported static file so initial load is spotless
           const htb = cloneDoc.querySelector('#headerToolsBar'); if (htb) htb.classList.remove('mob-open');
           ['themeDrawer', 'machine-modal', 'substitute-modal', 'backup-modal', 'sync-modal', 'app-install-modal', 'workout-celebration-modal', 'celebration-canvas'].forEach(function (id) {
             const el = cloneDoc.querySelector('#' + id);
@@ -9281,7 +10659,6 @@
           if (tc) tc.innerHTML = '';
           const tt = cloneDoc.querySelector('#svgTooltip');
           if (tt) tt.style.display = 'none';
-          // Scrub personal data fields in exported static HTML for safe public GitHub Pages hosting
           const kbBan = cloneDoc.querySelector('#kb-personal-banner');
           if (kbBan) { kbBan.innerHTML = ''; kbBan.classList.add('hidden'); }
           const bioChipCl = cloneDoc.querySelector('#bio-summary-chip');
@@ -9292,10 +10669,27 @@
           if (bioWrapCl) bioWrapCl.classList.add('hidden');
           const bioBoxCl = cloneDoc.querySelector('#biometric-impact-box');
           if (bioBoxCl) bioBoxCl.innerHTML = '';
+          const heroTdCl = cloneDoc.querySelector('#hero-today-badge'); if (heroTdCl) heroTdCl.textContent = '今日';
           const nutCapCl = cloneDoc.querySelector('#nutrition-profile-caption');
           if (nutCapCl) nutCapCl.textContent = '按訓練日與日常活動量動態調整';
+          const manCl = cloneDoc.querySelector('#link-pwa-manifest');
+          if (manCl) manCl.setAttribute('href', '.' + '/manifest.webmanifest');
 
-          const serialized = '<!DOCTYPE html>\\n' + cloneDoc.outerHTML;
+          let outHtml = cloneDoc.outerHTML;
+          if (outHtml.indexOf('serviceWorker.register') === -1) {
+            const swPath = '.' + '/sw.js';
+            const swTag = '  <scr' + 'ipt>\n    if (\'serviceWorker\' in navigator && /^https?:$/i.test(window.location.protocol)) {\n      window.addEventListener(\'load\', function () {\n        navigator.serviceWorker.register(\'' + swPath + '\').catch(function () {});\n      });\n    }\n  </scr' + 'ipt>\n  <script>
+    if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>';
+            outHtml = outHtml.replace('</body>', swTag);
+          }
+
+          const serialized = '<!DOCTYPE html>\n' + outHtml;
           const blob = new Blob([serialized], { type: 'text/html;charset=utf-8' });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -9305,8 +10699,12 @@
           a.click();
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
-          showToast('已下載 index.html（已內嵌所選桌面圖示與名稱，可直接上載至 GitHub Pages）', false);
-        });
+          showToast('已直接下載 index.html（免解壓，可直接上載至 GitHub 覆蓋舊檔）', false);
+        }
+
+        document.getElementById('btn-export-github-index').addEventListener('click', downloadCleanGitHubIndexHtml);
+        const directDlBtn = document.getElementById('btn-direct-download-github-index');
+        if (directDlBtn) directDlBtn.addEventListener('click', downloadCleanGitHubIndexHtml);
 
         applyIconStudioToHead();
 
@@ -9561,7 +10959,8 @@
             pushUndo('更改場地');
             state.profile.venue = btn.getAttribute('data-set-venue');
             const vImpact = {
-              full_gym: '場地調節影響：啟用完整固定大機（含獨立踢腿機、勾腿機及蝴蝶機），精準孤立大髀前後肌與胸背細節。',
+              hammer_gym: '場地調節影響：全面切換為 Hammer Strength 掛片式分動機（IL-ROW 划船、IL-PD 前拉、IL-BP 推胸、IL-SP 推肩及 45° 斜推腿），針對左右獨立對稱發力與自然弧線。',
+              full_gym: '場地調節影響：啟用完整插銷固定大機（含獨立踢腿機、勾腿機及蝴蝶機），精準孤立大髀前後肌與胸背細節。',
               clubhouse: '場地調節影響：以推腿機、下拉、推胸及 Cable 面拉為主，大髀後鏈改配徒手臀橋／啞鈴硬舉維持前後腿平衡。',
               home_db: '場地調節影響：轉為居家動作（深蹲、臀橋、掌上壓及俯臥 Y-T-W 拉背），以中下斜方肌與菱形肌補位垂直下拉。'
             };
@@ -9748,9 +11147,26 @@
 
         // Logger Controls
         document.getElementById('logger-date').addEventListener('change', function (e) {
-          state.activeDate = e.target.value || TODAY_ANCHOR;
+          TODAY_ANCHOR = getTodayYMD();
+          const picked = e.target.value || TODAY_ANCHOR;
+          state.activeDate = picked;
+          userPickedCustomDateThisSession = (picked !== TODAY_ANCHOR);
           saveState();
+          renderLoggerTab();
         });
+        const loggerTodayBtn = document.getElementById('btn-logger-today');
+        if (loggerTodayBtn) {
+          loggerTodayBtn.addEventListener('click', function () {
+            TODAY_ANCHOR = getTodayYMD();
+            userPickedCustomDateThisSession = false;
+            state.activeDate = TODAY_ANCHOR;
+            const ld = document.getElementById('logger-date');
+            if (ld) ld.value = TODAY_ANCHOR;
+            saveState();
+            renderLoggerTab();
+            showToast('已對齊今日真實日期：' + TODAY_ANCHOR, false);
+          });
+        }
         document.querySelectorAll('.tpl-load-btn').forEach(function (btn) {
           btn.addEventListener('click', function () {
             const tid = btn.getAttribute('data-load-template');
@@ -9877,6 +11293,9 @@
           else if (state.activeTemplateId === 'B') nextTpl = (Number(state.profile.frequency) === 3 || state.profile.splitType === 'ppl') ? 'C' : 'A';
           else if (state.activeTemplateId === 'C') nextTpl = 'A';
           else if (state.activeTemplateId === 'CARDIO_ONLY') nextTpl = (state.profile.splitType === 'cardio_only') ? 'CARDIO_ONLY' : 'A';
+          TODAY_ANCHOR = getTodayYMD();
+          userPickedCustomDateThisSession = false;
+          state.activeDate = TODAY_ANCHOR;
           state.activeTemplateId = nextTpl;
           state.activeExercises = buildActiveExercisesFromTemplate(nextTpl);
           saveState();
@@ -10814,6 +12233,31 @@
         switchTab(state.activeTab || 'dashboard');
         updateStorageDiagUI();
         hydratePersistentStorageAsync();
+
+        function syncRealClockOnResume() {
+          const realNow = getTodayYMD();
+          if (realNow !== TODAY_ANCHOR || (!userPickedCustomDateThisSession && state.activeDate !== realNow)) {
+            TODAY_ANCHOR = realNow;
+            if (!userPickedCustomDateThisSession) state.activeDate = realNow;
+            refreshAllActive();
+          } else {
+            const tb = document.getElementById('hero-today-badge');
+            if (tb) tb.textContent = formatTodayDisplayChip();
+          }
+        }
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) syncRealClockOnResume();
+        });
+        window.addEventListener('focus', syncRealClockOnResume);
+        window.addEventListener('pageshow', syncRealClockOnResume);
+        setInterval(syncRealClockOnResume, 60000);
+        try {
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+            window.Capacitor.Plugins.App.addListener('appStateChange', function (st) {
+              if (st && st.isActive) syncRealClockOnResume();
+            });
+          }
+        } catch (e) {}
       }
       if (document.readyState === 'loading') {
         window.addEventListener('DOMContentLoaded', initFitPulseApp);
@@ -10821,13 +12265,6 @@
         initFitPulseApp();
       }
     })();
-  </script>
-  <script>
-    if ('serviceWorker' in navigator && /^https?:$/i.test(window.location.protocol)) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
-      });
-    }
   </script>
 </body>
 </html>
