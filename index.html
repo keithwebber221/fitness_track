@@ -1180,6 +1180,80 @@
       color: #FFFFFF !important;
     }
 
+    /* Warm-up & Cool-down Animated SVG Demonstrations & Guided Timer Stage */
+    @keyframes wuPendulum {
+      0%, 100% { transform: rotate(-13deg); }
+      50% { transform: rotate(15deg); }
+    }
+    @keyframes wuLift {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes wuSlideX {
+      0%, 100% { transform: translateX(-6px); }
+      50% { transform: translateX(7px); }
+    }
+    @keyframes wuExpand {
+      0%, 100% { transform: scaleX(0.92); }
+      50% { transform: scaleX(1.12); }
+    }
+    @keyframes wuBreathe {
+      0%, 100% { transform: scale(0.90); opacity: 0.45; }
+      45% { transform: scale(1.16); opacity: 0.88; }
+    }
+    @keyframes wuPulseGlow {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.98; }
+    }
+    .wu-svg-wrap .wu-a-pend { transform-box: fill-box; transform-origin: top center; animation: wuPendulum 2.4s ease-in-out infinite; }
+    .wu-svg-wrap .wu-a-lift { animation: wuLift 2.2s ease-in-out infinite; }
+    .wu-svg-wrap .wu-a-slidex { animation: wuSlideX 2.4s ease-in-out infinite; }
+    .wu-svg-wrap .wu-a-expand { transform-box: fill-box; transform-origin: center; animation: wuExpand 2.2s ease-in-out infinite; }
+    .wu-svg-wrap .wu-a-breathe { transform-box: fill-box; transform-origin: center; animation: wuBreathe 4.2s ease-in-out infinite; }
+    .wu-svg-wrap .wu-a-pulse { animation: wuPulseGlow 2.2s ease-in-out infinite; }
+    .wu-anim-paused .wu-svg-wrap * { animation-play-state: paused !important; }
+
+    .wu-stage-box {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .wu-clock-num {
+      font-family: var(--font-num);
+      font-size: 2.35rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .wu-prog-track {
+      width: 100%; height: 8px; border-radius: 999px;
+      background: var(--border); overflow: hidden;
+    }
+    .wu-prog-fill {
+      height: 100%; border-radius: 999px;
+      background: var(--c2); transition: width 0.25s linear;
+    }
+    .wu-step-dot {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wu-step-dot.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wu-svg-wrap * { animation: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -1330,6 +1404,7 @@
         <button type="button" data-tab="plan" class="nav-tab seg-btn"><span class="mob-sub-hide">度身</span>計劃</button>
         <button type="button" data-tab="nutrition" class="nav-tab seg-btn">飲食<span class="mob-sub-hide">建議</span></button>
         <button type="button" data-tab="machines" class="nav-tab seg-btn">器械<span class="mob-sub-hide">教學</span></button>
+        <button type="button" data-tab="warmup" class="nav-tab seg-btn">熱身<span class="mob-sub-hide">拉筋</span></button>
         <button type="button" data-tab="knowledge" class="nav-tab seg-btn">知識庫</button>
       </div>
 
@@ -1963,8 +2038,9 @@
     <section id="view-machines" class="tab-view hidden stack-lg">
       <div class="card stack-md">
         <div class="card-head" style="margin-bottom:2px;">
-          <div>
+          <div class="flex-row-wrap" style="gap:10px;align-items:center;">
             <h2 class="sec-title">器械與動作教學</h2>
+            <button type="button" id="btn-jump-warmup-studio" class="pill-btn pill-sm pill-btn-good">熱身與 Cool Down 教學館</button>
           </div>
           <input id="machine-search-input" type="text" placeholder="搵器械或部位（例：Hammer、掛片、推胸、背）" class="clean-input" style="max-width:290px;" />
         </div>
@@ -2007,6 +2083,110 @@
       </div>
 
       <div id="machines-grid" class="grid-3"></div>
+    </section>
+
+    <!-- ==================== TAB 6A: DIVERSIFIED WARM-UP & COOL-DOWN TUTORIAL STUDIO ==================== -->
+    <section id="view-warmup" class="tab-view hidden stack-lg">
+      <div class="card stack-md">
+        <div class="card-head" style="margin-bottom:2px;">
+          <div>
+            <div class="flex-row-wrap" style="gap:8px;align-items:center;">
+              <h2 class="sec-title">熱身與 Cool Down 多元教學館</h2>
+              <span class="stat-chip" style="color:var(--accent);font-weight:700;">獨立教學專區 · 不計入訓練計劃</span>
+            </div>
+            <p style="font-size:var(--fs-xs);color:var(--muted);margin-top:4px;line-height:1.55;">涵蓋 6 大場地與器材方式（零器材企立、首機半重適應、跑步護膝、彈力帶激活、扶機架免落墊拉筋、瑜伽墊深層開髖、滾筒按摩球筋膜放鬆及慢呼吸恢復），配備動態圖解示範、互動跟練計時及香港物理治療師／大學醫院教學片。</p>
+          </div>
+          <div class="flex-row-wrap" style="gap:8px;align-items:center;">
+            <input id="warmup-search-input" type="text" placeholder="搵部位或方式（例：免落墊、滾筒、肩袖、護膝）" class="clean-input" style="max-width:270px;" />
+            <button type="button" id="btn-toggle-wu-anim" class="pill-btn pill-sm active">動態示範：開啟</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="note-box" style="border-left:3.5px solid var(--c3);">
+            <div class="note-title" style="color:var(--c3);">開操前熱身黃金原則：動態激活＋半重適應（忌靜態死拉）</div>
+            <p style="font-size:var(--fs-xs);color:var(--text);line-height:1.58;">重訓或跑步前拉長靜止肌肉超過 30 秒會短暫降低肌肉爆發力與關節穩定；正確做法係「3 分鐘微暖升溫 → 連續動態打開肩胸髖踝 → 彈力帶喚醒弱肌 → 首部大機用一半重量做 12–15 下適應軌跡」。</p>
+          </div>
+          <div class="note-box" style="border-left:3.5px solid var(--c2);">
+            <div class="note-title" style="color:var(--c2);">完操後 Cool Down 多元選擇：按當日場地自由配搭</div>
+            <p style="font-size:var(--fs-xs);color:var(--text);line-height:1.58;">拉筋區滿人或唔想坐地可揀「扶機架企立免落墊拉筋」；久坐腰緊或練完臀腿可揀「瑜伽墊開髖與梨狀肌伸展」；肌肉局部硬實可揀「滾筒／按摩球筋膜滾壓＋慢呼氣降心率」，每部位定住深呼吸 25–30 秒唔彈震。</p>
+          </div>
+        </div>
+
+        <div id="warmup-mode-pills" class="mob-scroll-strip flex-row-wrap">
+          <button type="button" id="wmode-all-btn" data-wmode="all" class="wmode-btn pill-btn pill-sm active">全部教學 (18)</button>
+          <button type="button" data-wmode="warmup_gym" class="wmode-btn pill-btn pill-sm">重訓前動態＋半重組 (4)</button>
+          <button type="button" data-wmode="warmup_run" class="wmode-btn pill-btn pill-sm">跑步／帶氧前護膝 (3)</button>
+          <button type="button" data-wmode="warmup_band" class="wmode-btn pill-btn pill-sm">彈力帶／輕 Cable 激活 (2)</button>
+          <button type="button" data-wmode="cool_standing" class="wmode-btn pill-btn pill-sm">扶機架免落墊拉筋 (4)</button>
+          <button type="button" data-wmode="cool_mat" class="wmode-btn pill-btn pill-sm">瑜伽墊深層開髖護腰 (2)</button>
+          <button type="button" data-wmode="cool_roller" class="wmode-btn pill-btn pill-sm">滾筒／按摩球＋呼吸恢復 (3)</button>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE GUIDED FOLLOW-ALONG TIMER & ANIMATED DEMONSTRATION PLAYER -->
+      <div class="card stack-md" id="warmup-guided-card">
+        <div class="flex-between" style="gap:8px;flex-wrap:wrap;">
+          <div>
+            <div class="flex-row-wrap" style="gap:8px;align-items:center;">
+              <h3 style="font-size:1.04rem;font-weight:700;">一鍵互動跟練示範台（6 套多元化流程 · 自動換邊提示）</h3>
+              <span class="stat-chip">純跟練工具 · 不影響訓練紀錄</span>
+            </div>
+            <p style="font-size:var(--fs-xs);color:var(--muted);margin-top:3px;">點選下面任何一套跟練流程（或單一卡片上嘅「跟住計時」），即刻展開大畫面動態示範、倒數計時及換邊鈴聲提示。</p>
+          </div>
+          <button type="button" id="btn-wu-toggle-stage" class="pill-btn pill-sm">展開跟練示範台</button>
+        </div>
+
+        <div class="flex-row-wrap" id="wu-routine-pills" style="gap:7px;">
+          <button type="button" data-wu-routine="gym_pre" class="wu-routine-btn pill-btn pill-sm active">1. 重訓前 5 分鐘標準熱身</button>
+          <button type="button" data-wu-routine="run_pre" class="wu-routine-btn pill-btn pill-sm">2. 跑步／帶氧前 4 分鐘護膝熱身</button>
+          <button type="button" data-wu-routine="band_pre" class="wu-routine-btn pill-btn pill-sm">3. 彈力帶護肩護髖精準激活</button>
+          <button type="button" data-wu-routine="stand_post" class="wu-routine-btn pill-btn pill-sm">4. 完操免落墊！扶機架企立拉筋</button>
+          <button type="button" data-wu-routine="mat_post" class="wu-routine-btn pill-btn pill-sm">5. 瑜伽墊開髖與下背深層伸展</button>
+          <button type="button" data-wu-routine="roller_post" class="wu-routine-btn pill-btn pill-sm">6. 滾筒按摩球＋慢呼吸神經恢復</button>
+        </div>
+
+        <div id="warmup-player-stage" class="wu-stage-box stack-md hidden">
+          <div class="flex-between" style="gap:8px;flex-wrap:wrap;">
+            <div class="flex-row-wrap" id="wu-player-step-dots" style="gap:6px;"></div>
+            <span id="wu-player-step-counter" class="stat-chip" style="font-weight:700;color:var(--accent);">第 1 / 4 步</span>
+          </div>
+
+          <div class="grid-2" style="align-items:center;">
+            <div id="wu-player-svg-box" class="wu-svg-wrap note-box" style="display:flex;justify-content:center;padding:12px;background:var(--surface);"></div>
+
+            <div class="stack-md">
+              <div>
+                <span id="wu-player-mode-badge" class="badge-accent">熱身 · 零器材企立</span>
+                <h4 id="wu-player-title" style="font-size:1.15rem;font-weight:700;margin-top:6px;">輕度帶氧升溫</h4>
+                <p id="wu-player-target" style="font-size:var(--fs-xs);color:var(--c2);font-weight:600;margin-top:2px;"></p>
+              </div>
+
+              <div class="note-box" style="background:var(--surface);padding:12px 14px;">
+                <div class="flex-between" style="gap:10px;align-items:baseline;">
+                  <div id="wu-player-clock" class="wu-clock-num">01:00</div>
+                  <div id="wu-player-side-banner" class="stat-chip" style="font-weight:700;color:var(--c3);">準備開始 · 跟住動態圖節奏</div>
+                </div>
+                <div class="wu-prog-track" style="margin-top:8px;">
+                  <div id="wu-player-bar" class="wu-prog-fill" style="width:0%;"></div>
+                </div>
+                <div class="flex-row-wrap" style="gap:7px;margin-top:10px;">
+                  <button type="button" id="btn-wu-play-pause" class="pill-btn pill-sm active">開始倒數</button>
+                  <button type="button" id="btn-wu-prev" class="pill-btn pill-sm">上一步</button>
+                  <button type="button" id="btn-wu-next" class="pill-btn pill-sm">下一步</button>
+                  <button type="button" id="btn-wu-reset" class="pill-btn pill-sm">重置本步</button>
+                </div>
+              </div>
+
+              <ul id="wu-player-cues" style="padding-left:18px;font-size:var(--fs-xs);color:var(--text);line-height:1.6;"></ul>
+              <div id="wu-player-vid-row" class="flex-row-wrap" style="gap:6px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 18 DIVERSIFIED WARM-UP & COOL-DOWN TUTORIAL CARDS -->
+      <div id="warmup-cards-grid" class="grid-3"></div>
     </section>
 
     <!-- ==================== TAB 6: EVIDENCE-BASED FITNESS KNOWLEDGE BASE ==================== -->
@@ -2110,6 +2290,54 @@
     </div>
   </div>
 
+
+  <!-- ==================== WARM-UP & COOL-DOWN DETAIL TUTORIAL MODAL ==================== -->
+  <div id="warmup-detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wu-modal-title">
+    <div class="modal-card stack-md">
+      <div class="flex-between" style="padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div>
+          <div class="flex-row-wrap" style="gap:6px;align-items:center;">
+            <span id="wu-modal-phase-badge" class="badge-accent">熱身激活</span>
+            <span id="wu-modal-dose-chip" class="stat-chip">每方向 12 下</span>
+          </div>
+          <h3 id="wu-modal-title" style="font-size:1.2rem;font-weight:700;margin-top:6px;">肩胛繞環與動態開胸夾背</h3>
+          <p id="wu-modal-target" style="font-size:var(--fs-xs);color:var(--muted);margin-top:2px;"></p>
+        </div>
+        <button type="button" id="btn-close-wu-modal" class="pill-btn pill-sm" aria-label="關閉熱身拉筋教學視窗">關閉視窗</button>
+      </div>
+
+      <div id="wu-modal-svg-box" class="wu-svg-wrap note-box" style="display:flex;justify-content:center;padding:14px;"></div>
+
+      <div class="grid-2">
+        <div class="note-box">
+          <div class="note-title" style="color:var(--c3);">1. 起始準備與場地／器材方式</div>
+          <ul id="wu-modal-setup-list" style="padding-left:18px;font-size:var(--fs-xs);color:var(--text);line-height:1.65;"></ul>
+        </div>
+        <div class="note-box">
+          <div class="note-title" style="color:var(--c2);">2. 動作節奏與呼吸配合</div>
+          <ul id="wu-modal-cues-list" style="padding-left:18px;font-size:var(--fs-xs);color:var(--text);line-height:1.65;"></ul>
+        </div>
+      </div>
+
+      <div class="note-box">
+        <div class="note-title" style="color:var(--c4);">3. 物理治療安全避坑（千祈唔好咁做）</div>
+        <ul id="wu-modal-mistakes-list" style="padding-left:18px;font-size:var(--fs-xs);color:var(--text);line-height:1.65;"></ul>
+      </div>
+
+      <div class="note-box">
+        <div class="note-title" style="color:var(--accent);">4. 網上真人示範影片（香港物理治療師／大學醫院／教練實測教學）</div>
+        <div id="wu-modal-videos-list" class="flex-row-wrap" style="gap:7px;margin-top:6px;"></div>
+      </div>
+
+      <div class="flex-between" style="padding-top:12px;border-top:1px solid var(--border);flex-wrap:wrap;gap:8px;">
+        <span style="font-size:var(--fs-xs);color:var(--muted);">想即場跟住秒數做？可一鍵載入互動跟練計時台</span>
+        <div class="flex-row-wrap" style="gap:8px;">
+          <button type="button" id="btn-wu-modal-start-timer" class="pill-btn pill-sm active">載入跟練計時台並開始</button>
+          <button type="button" id="btn-wu-modal-close-bottom" class="pill-btn pill-sm">關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== EQUIPMENT SUBSTITUTE PICKER MODAL ==================== -->
   <div id="substitute-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sub-modal-title">
@@ -10316,9 +10544,13 @@
         if (state.activeTab === 'logger') renderLoggerTab();
         if (state.activeTab === 'nutrition') renderNutritionTab();
         if (state.activeTab === 'machines') renderMachinesTab();
+        if (state.activeTab === 'warmup') renderWarmupTab();
         if (state.activeTab === 'knowledge') renderKnowledgeTab();
         if (!document.getElementById('machine-modal').classList.contains('hidden') && currentModalMachineId) {
           openMachineModal(currentModalMachineId);
+        }
+        if (!document.getElementById('warmup-detail-modal').classList.contains('hidden') && currentWarmupModalId) {
+          openWarmupModal(currentWarmupModalId);
         }
       }
 
@@ -10651,7 +10883,7 @@
           applyIconStudioToHead();
           const cloneDoc = document.documentElement.cloneNode(true);
           const htb = cloneDoc.querySelector('#headerToolsBar'); if (htb) htb.classList.remove('mob-open');
-          ['themeDrawer', 'machine-modal', 'substitute-modal', 'backup-modal', 'sync-modal', 'app-install-modal', 'workout-celebration-modal', 'celebration-canvas'].forEach(function (id) {
+          ['themeDrawer', 'machine-modal', 'warmup-detail-modal', 'substitute-modal', 'backup-modal', 'sync-modal', 'app-install-modal', 'workout-celebration-modal', 'celebration-canvas'].forEach(function (id) {
             const el = cloneDoc.querySelector('#' + id);
             if (el) el.classList.add('hidden');
           });
@@ -10857,6 +11089,82 @@
         document.getElementById('hero-start-workout').addEventListener('click', function () {
           switchTab('logger');
         });
+
+        const jumpWuBtn = document.getElementById('btn-jump-warmup-studio');
+        if (jumpWuBtn) {
+          jumpWuBtn.addEventListener('click', function () {
+            switchTab('warmup');
+          });
+        }
+        const wuSearchIn = document.getElementById('warmup-search-input');
+        if (wuSearchIn) {
+          wuSearchIn.addEventListener('input', function (e) {
+            wuSearchQuery = e.target.value || '';
+            renderWarmupTab();
+          });
+        }
+        const wuAnimBtn = document.getElementById('btn-toggle-wu-anim');
+        if (wuAnimBtn) {
+          wuAnimBtn.addEventListener('click', function () {
+            wuAnimEnabled = !wuAnimEnabled;
+            renderWarmupTab();
+          });
+        }
+        document.querySelectorAll('.wmode-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            wuFilterMode = btn.getAttribute('data-wmode') || 'all';
+            renderWarmupTab();
+          });
+        });
+        document.querySelectorAll('.wu-routine-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            wuCustomSoloId = null;
+            wuActiveRoutineKey = btn.getAttribute('data-wu-routine') || 'gym_pre';
+            const stg = document.getElementById('warmup-player-stage');
+            if (stg) stg.classList.remove('hidden');
+            loadWarmupStepState(0);
+          });
+        });
+        const wuToggleStgBtn = document.getElementById('btn-wu-toggle-stage');
+        if (wuToggleStgBtn) {
+          wuToggleStgBtn.addEventListener('click', function () {
+            const stg = document.getElementById('warmup-player-stage');
+            if (!stg) return;
+            const willHide = !stg.classList.contains('hidden');
+            if (willHide) stopWarmupTimerInterval();
+            stg.classList.toggle('hidden', willHide);
+            renderWarmupPlayerStage();
+          });
+        }
+        const wuPlayBtn = document.getElementById('btn-wu-play-pause');
+        if (wuPlayBtn) wuPlayBtn.addEventListener('click', toggleWarmupTimerPlay);
+        const wuPrevBtn = document.getElementById('btn-wu-prev');
+        if (wuPrevBtn) wuPrevBtn.addEventListener('click', function () { loadWarmupStepState(wuStepIndex - 1); });
+        const wuNextBtn = document.getElementById('btn-wu-next');
+        if (wuNextBtn) wuNextBtn.addEventListener('click', function () { loadWarmupStepState(wuStepIndex + 1); });
+        const wuResetBtn = document.getElementById('btn-wu-reset');
+        if (wuResetBtn) wuResetBtn.addEventListener('click', function () { loadWarmupStepState(wuStepIndex); });
+
+        const wuModalEl = document.getElementById('warmup-detail-modal');
+        const closeWuModal = function () { if (wuModalEl) wuModalEl.classList.add('hidden'); };
+        const btnCloseWu1 = document.getElementById('btn-close-wu-modal');
+        const btnCloseWu2 = document.getElementById('btn-wu-modal-close-bottom');
+        if (btnCloseWu1) btnCloseWu1.addEventListener('click', closeWuModal);
+        if (btnCloseWu2) btnCloseWu2.addEventListener('click', closeWuModal);
+        if (wuModalEl) {
+          wuModalEl.addEventListener('click', function (e) {
+            if (e.target === wuModalEl) closeWuModal();
+          });
+        }
+        const btnWuModalTimer = document.getElementById('btn-wu-modal-start-timer');
+        if (btnWuModalTimer) {
+          btnWuModalTimer.addEventListener('click', function () {
+            const targetId = currentWarmupModalId;
+            closeWuModal();
+            if (state.activeTab !== 'warmup') switchTab('warmup');
+            if (targetId) startWarmupSoloTimer(targetId);
+          });
+        }
         document.getElementById('hero-pure-cardio').addEventListener('click', function () {
           state.activeTemplateId = 'CARDIO_ONLY';
           state.activeExercises = buildActiveExercisesFromTemplate('CARDIO_ONLY');
@@ -11581,7 +11889,7 @@
 
         // Native Android Hardware Back Button Guard (Capacitor APK & Standalone History)
         function handleHardwareBackAction() {
-          const openModals = ['workout-celebration-modal', 'machine-modal', 'substitute-modal', 'sync-modal', 'backup-modal', 'app-install-modal'];
+          const openModals = ['workout-celebration-modal', 'machine-modal', 'warmup-detail-modal', 'substitute-modal', 'sync-modal', 'backup-modal', 'app-install-modal'];
           for (let i = 0; i < openModals.length; i++) {
             const mEl = document.getElementById(openModals[i]);
             if (mEl && !mEl.classList.contains('hidden')) {
@@ -12214,6 +12522,1157 @@
       window.addEventListener('pagehide', function () {
         saveState();
       });
+
+      // ==================== 11B. DIVERSIFIED WARM-UP & COOL-DOWN TUTORIAL STUDIO ====================
+      const WARMUP_COOLDOWN_DB = [
+        // --- A. 重訓前動態激活＋首機半重組 (warmup_gym: 4) ---
+        {
+          id: 'wu_cardio_raise',
+          mode: 'warmup_gym',
+          phaseTag: '熱身 · 升溫潤滑',
+          equipMethod: '跑步機 / 單車 / 漫步機 / 原地踏步',
+          title: '輕度帶氧全身升溫（RAMP 第一步）',
+          dose: '3 分鐘 · 心率微升唔喘氣',
+          timerSec: 180,
+          splitSides: false,
+          target: '提升核心體溫 0.5–1°C、促進肩膝髖關節滑液分泌',
+          summary: '以 4.5–5.5 km/h 平路快行或輕鬆踩單車 3 分鐘，令額頭微暖、肌肉黏滯度下降，切忌一開始就衝刺跑。',
+          svgKey: 'wu_cardio_svg',
+          setup: [
+            '揀選場內最就手嘅有氧機（跑步機平路 4.5–5.5 km/h、室內單車輕阻力 70 轉，或太空漫步機）；若喺屋企可原地高抬腿踏步。',
+            '雙手自然擺動帶動肩帶放鬆，挺胸目視前方，唔好扶死跑步機螢幕寒住背行。',
+            '強度以「RPE 3–4 分（可以輕鬆講完整句子、額頭微暖）」為準，保留體力應付正式訓練。'
+          ],
+          cues: [
+            '頭 1 分鐘由慢步開始，第 2 至 3 分鐘微加快步幅並順勢擺動雙臂。',
+            '保持鼻吸口呼自然節奏，感受小腿、大髀同肩背開始發暖充血。',
+            '純帶氧跑步日做完呢 3 分鐘加動態擺腿後，即可直接過渡至目標慢跑配速。'
+          ],
+          mistakes: [
+            '將熱身當成正式消脂狂跑 15–20 分鐘，提早耗盡肝醣令之後重訓無力兼手震。',
+            '一入冷氣健身室完全唔升溫就直埋掛片機推大餅，冰冷肌腱極易拉傷。'
+          ],
+          videos: [
+            { shortLbl: '港產物治熱身 ↗', label: '香港註冊物理治療師示範：激活型熱身運動預防傷患 — 人類健康研究所', url: 'https://www.youtube.com/watch?v=oJKwXG5561E' },
+            { shortLbl: '全身動態跟練 ↗', label: '運動前全身動態熱身與活動度解鎖教學 — Bruce 教官', url: 'https://www.youtube.com/watch?v=rHjFjJOsrvw' }
+          ]
+        },
+        {
+          id: 'wu_thoracic_arm',
+          mode: 'warmup_gym',
+          phaseTag: '熱身 · 零器材企立',
+          equipMethod: '零器材（企喺機邊空位即做）',
+          title: '肩胛繞環與動態開胸夾背（Y-T-W 激活）',
+          dose: '每方向 12 下 · 連續動態唔死拉',
+          timerSec: 50,
+          splitSides: false,
+          target: '肩關節囊、胸椎活動度、中下斜方肌與菱形肌喚醒',
+          summary: '雙臂前後大畫圈後接動態水平開胸夾背（夾 1 秒即放），為 Hammer Strength 推胸、推肩、划船及前拉打開肩峰空間。',
+          svgKey: 'wu_arm_circle_svg',
+          setup: [
+            '雙腳與肩同寬企穩機邊空位，微微收緊肚腩防拗腰（避免用下腰假裝挺胸）。',
+            '沉低膊頭離開耳仔，雙手手指自然伸展。'
+          ],
+          cues: [
+            '先做「雙臂大繞環」：吸氣雙手由前向上舉過頭，呼氣貼近耳旁向後下方大畫圈 12 下（打開胸大肌與前膊）。',
+            '再做「動態開胸 T 字夾背」：雙手屈肘或伸直平舉喺胸前，呼氣向左右兩側拉開令肩胛骨夾緊 1 秒，吸氣合返埋，連續做 12 下。',
+            '全程保持流暢有彈性嘅動態節奏，每吓只停 1 秒激活神經，唔好靜止死拉 30 秒。'
+          ],
+          mistakes: [
+            '畫圈嗰陣聳起晒膊頭夾住條頸，或成條下腰向後反弓代償僵硬嘅胸椎。',
+            '開操前對住柱位死力靜態拉胸肌 1 分鐘，反而令之後推胸時胸肌發力下降。'
+          ],
+          videos: [
+            { shortLbl: '港產肩旋教學 ↗', label: '香港物理治療師關節 Sir：肩關節內外旋活動與熱身 — Fitz 運動平台', url: 'https://www.youtube.com/watch?v=iKTX6BTQbbs' },
+            { shortLbl: '活動度全教學 ↗', label: '必學動態熱身與上肢胸椎活動度訓練 — 完整時間軸拆解', url: 'https://www.youtube.com/watch?v=rHjFjJOsrvw' }
+          ]
+        },
+        {
+          id: 'wu_hip_swing_squat',
+          mode: 'warmup_gym',
+          phaseTag: '熱身 · 扶機架企立',
+          equipMethod: '扶穩任何器械直柱（免落墊）',
+          title: '扶架動態擺腿與慢速徒手半蹲',
+          dose: '左右擺腿各 10 下 ＋ 半蹲 10 下',
+          timerSec: 60,
+          splitSides: true,
+          target: '髖關節前後左右活動度、臀大肌與股四頭肌護膝喚醒',
+          summary: '單手扶住機架做鐘擺式前後及側向擺腿，再接 10 下慢速徒手蹲，做 45° 斜推腿、深蹲或跑步機前必做。',
+          svgKey: 'wu_leg_swing_svg',
+          setup: [
+            '單手扶穩 Hammer Strength 機架或史密夫柱位保持平衡，企立腳膝頭微曲踩穩，確保前後 1 米無途人或鐵餅。',
+            '軀幹保持挺直收腹，唔好隨住隻腳擺動而大幅彎腰駝背。'
+          ],
+          cues: [
+            '【前後擺腿 10 下】像鐘擺一樣放鬆將外側腳向前踢起、向後擺動，幅度由細逐漸加大，動態喚醒大髀後肌與髖屈肌（完成後轉邊做另一隻腳）。',
+            '【左右跨擺 10 下】面向機架雙手扶穩，單腳向身體前側左右橫擺打開大腿內收肌與臀中肌。',
+            '【慢速徒手半蹲 10 下】雙腳與肩同寬，吸氣 2 秒推臀向後蹲至大髀約近水平（膝頭對準腳尖），呼氣夾臀企直。'
+          ],
+          mistakes: [
+            '第一吓就猛力凌空飛踢拉傷冷冰冰嘅大髀後肌（必須由細幅度漸進擺高）。',
+            '徒手蹲熱身時膝頭向內夾（X 形腳）或腳踭離地。'
+          ],
+          videos: [
+            { shortLbl: '練腿前熱身片 ↗', label: '練腿前動態熱身與髖膝激活完整講解（提升發力防受傷）— ALEX 健身頻道', url: 'https://www.youtube.com/watch?v=anPot_CkAX4' },
+            { shortLbl: '港產四頭肌激活 ↗', label: '香港物理治療師關節 Sir：功能性下肢與股四頭肌啟動 — Fitz 運動平台', url: 'https://www.youtube.com/watch?v=5JO8UE4AhX8' }
+          ]
+        },
+        {
+          id: 'wu_ramp_halfset',
+          mode: 'warmup_gym',
+          phaseTag: '熱身 · 首部器械專項',
+          equipMethod: '當日第一部重訓器械（掛片機或插銷機）',
+          title: '首部器械「空桿 / 半重適應熱身組」',
+          dose: '1 至 2 組 × 12–15 下 · 正式重約 40%–50%',
+          timerSec: 55,
+          splitSides: false,
+          target: '神經肌肉徵召校準、測試當日關節順暢度與座椅位置',
+          summary: '上正式重量前最重要防線！喺第一部機只掛一半細餅（或空架 53kg 斜推腿），慢速順軌跡做 12–15 下確認零卡頓痛感。',
+          svgKey: 'wu_halfset_svg',
+          setup: [
+            '照正常訓練要求校好座椅高度、胸墊或安全擋位（例如 Hammer Strength IL-ROW 空桿 5.4kg/邊，先每邊只掛一塊 5kg 細餅；或 45° 斜推腿先推 53kg 空架）。',
+            '呢組屬於熱身適應組，無需計入正式訓練組數，重點係測試左右肩／膝有無唔尋常緊痛。'
+          ],
+          cues: [
+            '用「2 秒慢出、1 秒頂峰感受、2 秒慢放」嘅節奏做 12 至 15 下，專心感受目標肌肉發力而唔係關節頂住。',
+            '如果正式重量好大（例如斜推腿加超過 80kg 大餅），可做第 1 組空架 12 下 → 第 2 組加一半餅做 6–8 下 → 唞 60–90 秒先上正式工作重量。',
+            '同一肌群去到第二部同類機（例如做完推胸機再去夾胸機）肌肉已熱透，就唔使再重複做半重組。'
+          ],
+          mistakes: [
+            '一坐低就直接掛上平時最重嘅大餅開推（關節囊與肌腱未適應高負荷最易出事）。',
+            '熱身組做到力竭（熱身組應該輕鬆留有 5–6 下餘力，只求喚醒神經唔求疲勞）。'
+          ],
+          videos: [
+            { shortLbl: '下肢激活跟練 ↗', label: '重訓前動態激活與漸進熱身組安排完整教學 — ALEX 健身頻道', url: 'https://www.youtube.com/watch?v=anPot_CkAX4' },
+            { shortLbl: 'AF 推胸機設定 ↗', label: 'Life Fitness AU 實機教學：Hammer Strength 上機設定與起始控制', url: 'https://www.youtube.com/watch?v=WnwaWJ9ULio' }
+          ]
+        },
+
+        // --- B. 跑步／純帶氧前護膝防拗柴專項 (warmup_run: 3) ---
+        {
+          id: 'wu_ankle_calf_pump',
+          mode: 'warmup_run',
+          phaseTag: '熱身 · 跑步帶氧專項',
+          equipMethod: '零器材企立（跑步機旁 / 街跑起步前）',
+          title: '動態足踝繞環與雙腳踮腳小腿泵血',
+          dose: '足踝每邊 10 圈 ＋ 動態踮腳 15 下',
+          timerSec: 50,
+          splitSides: true,
+          target: '阿基里斯腱（跟腱）彈性、距骨踝關節穩定、預防跑中抽筋與拗柴',
+          summary: '跑步機慢跑、斜路快行及樓梯機前必做：先靈活足踝關節囊，再用動態踮腳預熱腓腸肌與比目魚肌。',
+          svgKey: 'wu_ankle_calf_svg',
+          setup: [
+            '輕扶跑步機扶手或牆身企直，重心放喺左腳，右腳腳尖輕點地或微離地。',
+            '著返包覆穩陣嘅跑鞋或平底訓練鞋進行。'
+          ],
+          cues: [
+            '【足踝繞環】順時針及逆時針慢慢大畫圈各 10 下，喚醒足踝本體感覺（防拗柴），完成後換腳。',
+            '【動態踮腳泵血】雙腳與髖同寬，呼氣用前腳掌發力將腳踭推高離地停半秒，吸氣 2 秒慢放落地面，連續 15 下預熱跟腱彈性。',
+            '接住可做「交替踏步壓腳背」令小腿前側脛前肌同步發暖，避免斜路快行時小腿前側痠痛。'
+          ],
+          mistakes: [
+            '跑前企喺梯級邊死壓阿基里斯腱超過 1 分鐘（會減弱跟腱回彈儲能效率，靜態拉小腿應留返跑後做）。',
+            '踮腳時腳腕向外翻（重心偏晒尾趾），應集中在拇趾球與第二趾之間垂直推起。'
+          ],
+          videos: [
+            { shortLbl: '港產跑手物治 ↗', label: '香港物理治療師吳朗然：跑手阿基里斯腱與小腿防護訓練 — Mana Healthcare HK', url: 'https://www.youtube.com/watch?v=iLEpS1hlUwU' },
+            { shortLbl: '跑前必做暖身 ↗', label: '跑步前必做動態暖身與足踝啟動（遠離側腹痛與拉傷）— Shindo 教練', url: 'https://www.youtube.com/watch?v=VPwAVHYCf3o' }
+          ]
+        },
+        {
+          id: 'wu_knee_hug_butt',
+          mode: 'warmup_run',
+          phaseTag: '熱身 · 跑步帶氧專項',
+          equipMethod: '零器材企立原地做（1 米空間即可）',
+          title: '動態交替抱膝提腿與輕快踢臀激活',
+          dose: '交替抱膝 12 下 ＋ 原地踢臀 20 下',
+          timerSec: 50,
+          splitSides: false,
+          target: '臀大肌伸展喚醒、股四頭肌動態彈性、提升跑步步頻協調',
+          summary: '每吓抱膝只停 1 秒即換腳，接住原地輕快後勾腳踭踢向臀部，令膝關節與大腿前後鏈進入跑步節奏。',
+          svgKey: 'wu_kneehug_svg',
+          setup: [
+            '企直收緊核心，眼神望實前方固定一點幫助單腳站立平衡（平衡較弱可背靠牆或近扶手位做）。'
+          ],
+          cues: [
+            '【動態抱膝】呼氣提起右膝，雙手輕抱小腿前側向胸口微拉「停 1 秒」感受臀部微開，即刻放低換左腳，左右合共 12 下。',
+            '【原地踢臀激活】雙手放腰後或自然擺臂，原地輕快交替將腳踭向後勾起貼近屁股 20 下（無需高跳，前腳掌輕柔著地）。',
+            '做完心率會自然升到約 100–110 bpm，呢個時候踏上跑步機開跑會覺得雙腿特別輕盈。'
+          ],
+          mistakes: [
+            '抱膝嗰陣唔係提膝而係成個人寒背彎低頭去遷就個膝頭。',
+            '踢臀時腳掌重重拍落地面震親膝頭（保持腳踝放鬆輕巧落地）。'
+          ],
+          videos: [
+            { shortLbl: '跑前馬克操 ↗', label: '跑步前動態暖身與協調激活完整跟練 — Shindo 教練', url: 'https://www.youtube.com/watch?v=VPwAVHYCf3o' },
+            { shortLbl: '長跑物治示範 ↗', label: '香港註冊物理治療師哈鍶芹：長跑前激活型熱身示範 — 人類健康研究所', url: 'https://www.youtube.com/watch?v=oJKwXG5561E' }
+          ]
+        },
+        {
+          id: 'wu_worlds_greatest',
+          mode: 'warmup_run',
+          phaseTag: '熱身 · 全身複合王牌',
+          equipMethod: '小塊空位或瑜伽墊（收工久坐後直落運動首選）',
+          title: '弓步轉體動態伸展（全身開髖＋開胸椎）',
+          dose: '左右各 5 下 · 流暢連貫呼吸',
+          timerSec: 60,
+          splitSides: true,
+          target: '一次過解鎖髖屈肌、大髀後肌、臀肌及僵硬上背胸椎旋轉',
+          summary: '國際體能界公認「最高效率單一動態熱身」：一招打開收工坐足成日鎖死嘅髖關節同寒背胸椎，重訓同跑步前都極啱做。',
+          svgKey: 'wu_wgs_svg',
+          setup: [
+            '企直向前跨出一大步成低弓箭步（例如右腳在前、左腳在後伸直），左手手掌撐穩右腳內側地面（若太緊可將手撐喺健身凳面做高身改良版！）。'
+          ],
+          cues: [
+            '吸氣將右手手肘微沉向地面靠近右腳踝內側，感受右邊臀部與左邊髖前側打開。',
+            '呼氣將右手連同上背胸椎大幅向右上方天花板轉開伸直，眼神跟住右手手指望上去停 1 秒。',
+            '連續開合旋轉 5 下後，企起身換左腳跨前重複 5 下（怕手撐地污糟用一張平凳墊手做效果一樣咁好）。'
+          ],
+          mistakes: [
+            '轉身時前腳膝頭向外翻倒或塌腰，記得前腳全腳掌踩穩地面。',
+            '憋住氣死扭腰椎（應該由胸口同上背帶動旋轉，配呼氣順勢打開）。'
+          ],
+          videos: [
+            { shortLbl: '全世界最好伸展 ↗', label: '跟著做「全世界最好的伸展」：全身動態熱身活動胸椎與髖關節 — 阿丸玩運動', url: 'https://www.youtube.com/watch?v=QYIW1jbc4bA' },
+            { shortLbl: '全身靈活度解鎖 ↗', label: '必學動態熱身與全身關節靈活度訓練 — 完整教學', url: 'https://www.youtube.com/watch?v=rHjFjJOsrvw' }
+          ]
+        },
+
+        // --- C. 彈力帶／輕 Cable 物理治療級護肩護髖激活 (warmup_band: 2) ---
+        {
+          id: 'wu_band_er_pullapart',
+          mode: 'warmup_band',
+          phaseTag: '熱身 · 彈力帶 / 輕 Cable',
+          equipMethod: '輕阻力長彈力帶（或 Cable 龍門架最輕一格）',
+          title: '彈力帶肩袖外旋 ＋ 水平拉開夾背',
+          dose: '外旋 12 下 ＋ 水平拉開 12 下',
+          timerSec: 60,
+          splitSides: false,
+          target: '棘下肌、小圓肌（旋轉肌袖護肩防夾擊）、後三角肌',
+          summary: '推胸機同推肩機最怕「肩峰夾擊痛」！用一條輕彈力帶（或最輕一格 Cable）做 1 分鐘外旋，能將肱骨頭鎖穩喺肩臼正中。',
+          svgKey: 'wu_band_er_svg',
+          setup: [
+            '雙手反手（手心朝天）握住輕阻力彈力帶，闊度與肩同寬；兩邊手肘屈曲 90° 貼實肋骨兩側（可想像腋下夾住張紙唔跌）。',
+            '若場館無彈力帶，將 Cable 滑輪校至手肘高度、插最輕嗰格鐵餅單手向外旋拉開即可替代！'
+          ],
+          cues: [
+            '【肩袖外旋 12 下】手肘固定貼住腰側做軸心，呼氣將雙手前臂向左右外側打開（拇指指向外後方），感覺膊頭後側深層微酸發暖，慢放還原。',
+            '【彈力帶水平拉開 Band Pull-Apart 12 下】雙手伸直平舉喺胸前正握彈力帶，沉低膊頭，呼氣將彈力帶向兩側拉開貼近胸口、夾緊肩胛骨 1 秒再慢放。',
+            '阻力一定要輕！太重會變咗大肌肉（三角肌或斜方肌）搶晒力，失去激活深層肩袖作用。'
+          ],
+          mistakes: [
+            '做外旋時兩邊手肘飛離腰側變成側平舉，完全練唔到深層旋轉肌袖。',
+            '拉得太重搞到聳肩縮頸。'
+          ],
+          videos: [
+            { shortLbl: '5招肩膀彈力帶 ↗', label: '簡單快速 5 個肩膀彈力帶熱身（推胸推肩前必備護肩）— Coach Duncan', url: 'https://www.youtube.com/watch?v=T5-tyCnA7O0' },
+            { shortLbl: '康健彈力帶熱身 ↗', label: '簡單 4 招彈力帶熱身動作活化肩胸背 — 彭淑美教授示範', url: 'https://www.youtube.com/watch?v=I7UaemyHFAw' }
+          ]
+        },
+        {
+          id: 'wu_band_crab_walk',
+          mode: 'warmup_band',
+          phaseTag: '熱身 · 迷你彈力圈',
+          equipMethod: '迷你環狀彈力帶（套喺膝蓋上方；無帶亦可徒手半蹲橫行）',
+          title: '彈力圈半蹲側向螃蟹步（喚醒臀中肌護膝）',
+          dose: '向左 10 步 ＋ 向右 10 步（共 2 趟）',
+          timerSec: 55,
+          splitSides: false,
+          target: '臀中肌、臀小肌（防止推腿、深蹲及跑步時膝蓋內扣痛）',
+          summary: '久坐令臀中肌「休眠」，推腿或跑步時膝頭好易向內夾傷半月板；套上彈力圈橫行 1 分鐘即刻喚醒臀部外側穩定力。',
+          svgKey: 'wu_crab_walk_svg',
+          setup: [
+            '將迷你彈力圈套喺兩膝上方約 3–5 cm（大髀下段），雙腳企開與肩同寬令彈力帶已有張力。',
+            '推屁股微向後成「1/3 微蹲姿勢」，挺胸收腹，雙膝對準腳尖向外撐開對抗彈力帶。'
+          ],
+          cues: [
+            '保持微蹲高度唔好忽高忽低，先向右側橫跨半步，左腳有控制咁跟上（注意雙腳之間永遠保留肩寬距離，唔好拍埋鬆開張力！）。',
+            '向右行 10 小步後，原姿勢向左橫行返轉頭 10 小步，會明顯感覺屁股兩側外上方（臀中肌）微酸發熱。',
+            '無帶彈力圈嗰日，只要維持 1/3 微蹲慢速橫行並專注膝頭朝外，一樣有七成喚醒效果。'
+          ],
+          mistakes: [
+            '行嗰陣上身左右搖晃企直晒，或者雙膝被彈力帶扯到向內夾成 X 形。',
+            '後跟隻腳「啪」一聲拖埋去貼住前腳，令彈力帶完全鬆弛失去張力。'
+          ],
+          videos: [
+            { shortLbl: '物治師螃蟹走 ↗', label: '運動物理治療師陳曉謙示範：彈力帶螃蟹走（Lateral Band Walk）正確膝位', url: 'https://www.youtube.com/shorts/xG10kpQEQtI' },
+            { shortLbl: '臀中肌穩定教學 ↗', label: '環狀彈力帶螃蟹走：啟動臀中肌與穩定髖膝教學 — Albert 教練', url: 'https://www.youtube.com/shorts/W5YT-nTIFRk' }
+          ]
+        },
+
+        // --- D. 免落墊！扶機架企立全身 Cool Down (cool_standing: 4) ---
+        {
+          id: 'cd_walk_hr_taper',
+          mode: 'cool_standing',
+          phaseTag: 'Cool Down · 降心率必做',
+          equipMethod: '跑步機慢走 / 場內輕鬆踱步（零器材）',
+          title: '慢行與深長呼氣平穩降心率（防頭暈血液滯留）',
+          dose: '2 至 3 分鐘 · 心率回落至 105 bpm 以下',
+          timerSec: 120,
+          splitSides: false,
+          target: '啟動小腿靜脈肌肉幫浦回流血液、平穩過渡心血管負荷',
+          summary: '跑完步或做完 45° 大重量斜推腿千萬唔好即刻停死坐低！慢行 2–3 分鐘配長呼氣，避免下肢血液積聚引致頭暈眼黑。',
+          svgKey: 'cd_slow_walk_svg',
+          setup: [
+            '跑步機課節完結前唔好直接拍紅色急停掣；將速度逐步調低至 3.5–4.5 km/h、斜度歸 0% 平路慢行（重訓完則喺場內飲啖水輕鬆踱步）。'
+          ],
+          cues: [
+            '雙肩完全放鬆垂低，雙手自然輕擺，利用小腿每一步收縮將下肢擴張血管嘅血液泵返心臟同腦部。',
+            '配合「鼻吸 3 秒 → 口微微嘟起慢呼 6 秒」（呼氣比吸氣長一倍最能刺激迷走神經減慢心跳）。',
+            '行到呼吸平順、講嘢完全唔喘氣，先開始下面嘅定點靜態拉筋，拉筋效果亦會因為肌肉仍溫暖而最好。'
+          ],
+          mistakes: [
+            '跑完或推完極重腿即刻蹲低／坐喺凳度唔郁（姿勢性低血壓最易喺呢幾十秒發作引致頭暈作嘔）。'
+          ],
+          videos: [
+            { shortLbl: '跑後舒緩物治 ↗', label: '香港註冊物理治療師哈鍶芹：運動後心率緩和與筋膜放鬆原則 — 人類健康研究所', url: 'https://www.youtube.com/watch?v=oJKwXG5561E' },
+            { shortLbl: '慢呼氣減壓法 ↗', label: '吸短呼長腹式深呼吸：啟動運動後副交感修復 — 健康 2.0', url: 'https://www.youtube.com/watch?v=sYDwONgry2A' }
+          ]
+        },
+        {
+          id: 'cd_pillar_chest',
+          mode: 'cool_standing',
+          phaseTag: 'Cool Down · 扶機架免落墊',
+          equipMethod: '龍門架直柱 / 史密夫柱 / 牆角門框（免瑜伽墊）',
+          title: '柱邊胸肌與前膊雙角度靜態伸展（防練完圓肩）',
+          dose: '左右各 30 秒 · 靜止深呼吸唔彈震',
+          timerSec: 60,
+          splitSides: true,
+          target: '胸大肌、胸小肌、前三角肌（打開推胸推肩後縮短嘅前胸）',
+          summary: '唔使坐地下！前臂貼住任何機架直柱微轉身，平肘拉胸大肌、高肘拉深層胸小肌，徹底預防操完胸變寒背圓肩。',
+          svgKey: 'cd_chest_pillar_svg',
+          setup: [
+            '企喺龍門架或 Hammer Strength 機架直柱旁，將右手前臂與手掌貼實直柱，右腳向前踏半步呈前後弓步站穩。',
+            '沉低右邊膊頭（切忌聳肩頂住耳仔），收緊少少肚腩固定肋骨。'
+          ],
+          cues: [
+            '【角度一：手肘略低於肩（約 80°–90°）】呼氣將胸口與上身慢慢向左前方微轉，直到右胸中段與前膊有「溫和微緊但唔刺痛」嘅拉開感，定住深呼吸 30 秒。',
+            '【角度二：手肘略高於肩（約 110°–120°）】想拉埋令膊頭內扣嘅深層「胸小肌」，可將前臂貼高少少再微轉身停 15–20 秒，完成後換左手。',
+            '每次呼氣時想像胸口再放鬆多 2 毫米，全程靜止保持。'
+          ],
+          mistakes: [
+            '手肘擺喺身後太遠夾硬猛衝，搞到肩關節前側囊膜刺痛（應感覺胸肉拉開而非肩關節入面痛）。',
+            '一鬆一chok彈震式拉筋（會觸發肌肉牽張反射越拉越緊）。'
+          ],
+          videos: [
+            { shortLbl: '香港脊醫教拉胸 ↗', label: '香港脊骨神經科醫學院基金：胸肌伸展篇（改善寒背圓肩多角度拉法）', url: 'https://www.youtube.com/watch?v=eMe_1EGW95k' },
+            { shortLbl: '港產物治前肩胸 ↗', label: '香港物理治療師關節 Sir：對角線前肩與胸肌伸展 — Fitz 運動平台', url: 'https://www.youtube.com/watch?v=6hAbad3FpWA' },
+            { shortLbl: '雙角度門框示範 ↗', label: 'Dr. Alex 示範：Doorway Chest Stretch 胸大肌與胸小肌兩種手肘高度分別', url: 'https://www.youtube.com/watch?v=jOdUiWMfWlw' }
+          ]
+        },
+        {
+          id: 'cd_rack_lat_hang',
+          mode: 'cool_standing',
+          phaseTag: 'Cool Down · 扶機架免落墊',
+          equipMethod: '任何穩固器械直柱 / 龍門架立柱（免瑜伽墊）',
+          title: '捉機架沉臀拉背闊肌與側腰（操背日必做）',
+          dose: '左右單手各 30 秒（或雙手 30 秒）',
+          timerSec: 60,
+          splitSides: true,
+          target: '背闊肌全長、大圓肌、胸腰筋膜（釋放划船與下拉後背脊緊繃）',
+          summary: '做完 Hammer Strength IL-ROW 划船同 IL-PD 前拉之後最舒服一招！捉住機柱向後沉臀，連腋下背闊肌至側腰一次過拉長。',
+          svgKey: 'cd_lat_hang_svg',
+          setup: [
+            '面對穩固嘅機架直柱（如史密夫架、龍門架或掛片機主柱）企開約一步距離，右手喺胸口高度捉實直柱。',
+            '雙腳與肩同寬，雙膝彎曲微蹲。'
+          ],
+          cues: [
+            '呼氣將屁股慢慢向後下方坐低，直到右手臂、右腋下背闊肌連同整個背脊拉長成一條斜直線。',
+            '【加深單側背闊肌秘訣】將屁股微微向右後方偏少少（或者左腳交叉踏去右腳後面），右邊背闊肌至側腰即刻有極深層舒暢拉伸感！',
+            '放鬆頸部望向地面，定住深長呼吸 30 秒後，換左手捉柱拉左背 30 秒。'
+          ],
+          mistakes: [
+            '捉住會移動嘅滑輪手柄或未扣穩嘅活動臂借力（一定要捉死固定主機柱！）。',
+            '聳起晒膊頭夾住耳仔用力死扯，應靠臀部向後坐嘅體重自然拉開背肌。'
+          ],
+          videos: [
+            { shortLbl: '粵語背闊肌伸展 ↗', label: '香港健活理療（粵語教學）：背闊肌伸展｜專為健身拉背人士設計', url: 'https://www.youtube.com/watch?v=pzAzHOOMh3o' },
+            { shortLbl: '港產腰背伸展 ↗', label: '香港 Fitz 運動治療系列：腰椎弧度與背闊肌伸展教學', url: 'https://www.youtube.com/watch?v=5TG1Cz5k1Bo' }
+          ]
+        },
+        {
+          id: 'cd_stand_quad_ham_calf',
+          mode: 'cool_standing',
+          phaseTag: 'Cool Down · 扶機架免落墊',
+          equipMethod: '扶穩任何機架或牆身（免坐地 · 一次拉齊大細腿）',
+          title: '企立扶架下肢三合一靜態拉筋（四頭肌＋後腿＋小腿）',
+          dose: '四頭肌 / 後腿 / 小腿各 25–30 秒',
+          timerSec: 90,
+          splitSides: true,
+          target: '股四頭肌、大髀後肌（膕繩肌）、腓腸肌與比目魚肌',
+          summary: '跑完跑步機或推完 45° 斜推腿唔想搵墊坐？企喺機架旁扶穩，分三步即可安全拉鬆晒大髀前側、後側同小腿。',
+          svgKey: 'cd_stand_legs_svg',
+          setup: [
+            '一手扶穩機架保持絕對平衡（唔好一邊單腳跳跳吓爭平衡一邊拉筋，肌肉緊住根本拉唔開）。'
+          ],
+          cues: [
+            '【1. 大髀前側四頭肌】單手向後捉住同側腳背／腳踝（切勿死拗腳趾），「雙膝貼齊並排」，微收肚腩將盆骨輕輕後傾（恥骨微向上提），大髀前側即刻超有感！',
+            '【2. 大髀後側膕繩肌】將右腳腳踭向前踏出半步（腳尖朝天、右膝伸直），左膝微曲，保持「腰背挺直」將屁股向後推（像鞠躬咁由髖摺疊），拉開右大髀後側。',
+            '【3. 小腿腓腸肌與比目魚肌】前後弓箭步扶架，後腳腳尖朝正前方、腳踭死死踩實地面拉上小腿；接著將後腳膝頭微曲下沉（腳踭仍貼地）拉埋深層比目魚肌！'
+          ],
+          mistakes: [
+            '拉四頭肌時膝頭劈開向外或大幅拗腰凸肚腩；拉大髀後肌時彎腰寒背用手去掂腳尖（傷腰椎又拉唔到腿後肌，秘訣係挺直背推坐骨向後！）。',
+            '弓箭步拉小腿時後腳掌「外八字」歪開，會令足弓塌陷拉唔正小腿肚。'
+          ],
+          videos: [
+            { shortLbl: '北區醫院拉筋片 ↗', label: '香港北區醫院物理治療部製作：標準大腿與小腿拉筋伸展教學', url: 'https://www.youtube.com/watch?v=0829BF-BzoY' },
+            { shortLbl: '中大痛症小腿片 ↗', label: '香港中文大學痛症計劃：小腿伸展運動（簡易企立版）', url: 'https://www.youtube.com/watch?v=-gAWKe3kAMg' },
+            { shortLbl: '信義會四頭肌片 ↗', label: '香港信義會物理治療師秘笈：股四頭肌正確企立伸展避坑', url: 'https://www.youtube.com/watch?v=mIsQaa2DAt0' }
+          ]
+        },
+
+        // --- E. 瑜伽墊深層靜態開髖與護腰伸展 (cool_mat: 2) ---
+        {
+          id: 'cd_mat_figure4',
+          mode: 'cool_mat',
+          phaseTag: 'Cool Down · 瑜伽墊深層護腰',
+          equipMethod: '拉筋區瑜伽墊（或返屋企床墊／地墊）',
+          title: '仰臥「4 字形」抱腿拉臀部與深層梨狀肌',
+          dose: '左右各 30 至 45 秒 · 平躺完全護腰',
+          timerSec: 70,
+          splitSides: true,
+          target: '臀大肌、深層梨狀肌（舒緩練腿後鐵屁股、久坐下背緊與坐骨壓力）',
+          summary: '做完斜推腿、深蹲、羅馬椅或樓梯機後臀部深處超緊？平躺搭「4 字腳」抱大髀，腰椎零壓力下徹底鬆開臀肌與梨狀肌。',
+          svgKey: 'cd_figure4_svg',
+          setup: [
+            '平躺喺瑜伽墊上，後腦與整個背脊貼實墊面（若頸部微仰唔舒服，可用摺疊毛巾墊高少少後腦）。',
+            '雙膝屈曲踩地，將右腳外踝搭上左大髀近膝頭上方，雙腿呈數字「4」字形。'
+          ],
+          cues: [
+            '雙手穿過中間空隙，十指交扣抱住「左大髀後側」（若柔軟度夠亦可抱左小腿前側），後腦與肩背放返落墊。',
+            '呼氣雙手慢慢將左大髀拉向胸口方向，同時右膝微向外推開，直到右邊屁股深處有酸爽拉開感。',
+            '保持尾龍骨盡量貼近地面唔好成個下腰捲到離晒地，定住深呼吸 30–45 秒後換左腳搭上右大髀。'
+          ],
+          mistakes: [
+            '夾硬拉到成個頭同膊頭離地縮起條頸死力扯（頸部應該完全放鬆貼墊）。',
+            '右膝內側有刺痛仲硬壓（勾起少少搭上去嗰隻腳嘅腳尖「背屈」可保護膝關節韌帶）。'
+          ],
+          videos: [
+            { shortLbl: '59萬觀看梨狀肌 ↗', label: '全人物理治療所：臀肌與梨狀肌伸展（改善下背緊繃與運動後鐵屁股）', url: 'https://www.youtube.com/watch?v=v1d-HF_5iG0' },
+            { shortLbl: '護腰拉後腿秘訣 ↗', label: '全人物理治療所：大腿後側膕旁肌正確拉長不傷腰椎秘訣', url: 'https://www.youtube.com/watch?v=HD9hT2HhDs8' }
+          ]
+        },
+        {
+          id: 'cd_mat_hipflex_child',
+          mode: 'cool_mat',
+          phaseTag: 'Cool Down · 瑜伽墊深層護腰',
+          equipMethod: '拉筋區瑜伽墊（膝下可加摺毛巾防痛）',
+          title: '半跪骨盆後傾拉髂腰肌 ＋ 跪姿嬰兒式鬆下背',
+          dose: '髂腰肌左右各 30 秒 ＋ 嬰兒式 30 秒',
+          timerSec: 90,
+          splitSides: true,
+          target: '髂腰肌（髖屈肌）、股直肌、豎脊肌與下背筋膜',
+          summary: '香港上班族坐足 8 粒鐘再去做 Gym 跑步，髂腰肌縮短最易扯住腰椎酸痛；用「骨盆後傾微夾臀」半跪法精準解鎖髖前側！',
+          svgKey: 'cd_hipflex_lunge_svg',
+          setup: [
+            '喺瑜伽墊上成前後單膝半跪姿（例如右腳踩前屈膝 90°、左膝跪墊在後；左膝下可墊厚毛巾保護膝蓋）。',
+            '上身挺直成垂直線，雙手輕扶前膝或叉腰。'
+          ],
+          cues: [
+            '【關鍵秘訣：先做骨盆後傾！】未向前推之前，先「收緊肚腩＋夾緊左邊屁股（將尾龍骨微捲向肚臍）」，呢一刻左邊鼠蹊髖前側已經即刻拉緊！',
+            '保持夾臀收腹狀態，呼氣將重心只向前平移 3–5 cm（千祈唔好拗腰大跨步），若想加深可將左手向上舉高並微微向右側彎，停 30 秒後換邊。',
+            '【收尾嬰兒式 30 秒】雙膝跪墊微開、屁股坐向腳踭，雙手向前伸遠趴低額頭貼墊，深吸氣去到後背肋骨將整個下腰與背闊肌溫柔拉開。'
+          ],
+          mistakes: [
+            '無收腹夾臀就成個人大弓步向前衝，變咗拗斷下腰椎（腰越拉越痛，髂腰肌反而無拉到！）。'
+          ],
+          videos: [
+            { shortLbl: '港產關節Sir改良版 ↗', label: '香港物理治療師關節 Sir：髂腰肌伸展（傳統改良護腰版）— Fitz 運動平台', url: 'https://www.youtube.com/watch?v=TqvNvHec6JM' },
+            { shortLbl: '港產加強版示範 ↗', label: '香港物理治療師關節 Sir：髂腰肌伸展（側彎加強版）— Fitz 運動平台', url: 'https://www.youtube.com/watch?v=uZwXnNt0kwI' }
+          ]
+        },
+
+        // --- F. 滾筒 Foam Roller／按摩球筋膜放鬆＋副交感呼吸 (cool_roller: 3) ---
+        {
+          id: 'cd_foam_tspine',
+          mode: 'cool_roller',
+          phaseTag: 'Cool Down · 滾筒筋膜放鬆',
+          equipMethod: '標準泡沫滾筒 Foam Roller（拉筋區常備）',
+          title: '滾筒上背胸椎鬆動術（解鎖寒背 · 嚴禁滾下腰）',
+          dose: '上下慢滾 30 秒 ＋ 分段微仰 30 秒',
+          timerSec: 60,
+          splitSides: false,
+          target: '胸椎伸展活動度、菱形肌與豎脊肌上段筋膜（熱身或完操皆宜）',
+          summary: '針對長期對電腦寒背、推肩卡住或拉背硬實：用滾筒橫放肩胛骨下方慢滾及微向後仰，注意「只滾胸椎上背、絕不滾下腰椎」！',
+          svgKey: 'cd_foam_tspine_svg',
+          setup: [
+            '將 Foam Roller 橫放喺瑜伽墊上，坐低將「上背肩胛骨下緣（約胸口背面）」靠落滾筒，雙膝屈曲雙腳踩地。',
+            '雙手十指交扣托住後腦同頸部（保護頸椎唔受壓），兩邊手肘微向中間收或打開。'
+          ],
+          cues: [
+            '【階段一：慢速滾壓上中背】微微提起臀部少少，用雙腳帶動身體喺「肩胛骨下緣至上背頂（唔好滾上頸椎，亦絕對唔好落去無肋骨保護嘅下腰椎！）」慢滾 30 秒。',
+            '【階段二：定點胸椎伸展】屁股放返落墊固定下腰，喺最緊嗰節上背位置，呼氣將上背順住滾筒輕輕向後微仰打開胸口停 3 秒，分 2–3 節做。',
+            '全程保持自然深呼吸，遇到酸痛位越要呼氣放鬆，唔好屏息繃緊。'
+          ],
+          mistakes: [
+            '將滾筒放喺「下腰（腰椎）」凌空反弓死壓（下腰無肋骨支撐，滾壓會令腰椎過度超伸及豎脊肌保護性痙攣劇痛！）。',
+            '滾得太快好似碌麵粉咁一秒來回兩次（筋膜感受器需要慢速深壓先會釋放張力）。'
+          ],
+          videos: [
+            { shortLbl: '胸椎鬆動術詳解 ↗', label: '胸椎滾筒鬆動術：按壓位置與下腰避坑教學 — Coach Hank 肌力體能', url: 'https://www.youtube.com/watch?v=xrLSl1nsnx8' },
+            { shortLbl: '物治胸椎滾筒 ↗', label: '物理治療胸椎滾筒放鬆標準步驟示範', url: 'https://www.youtube.com/watch?v=Lmb5qOt9dow' }
+          ]
+        },
+        {
+          id: 'cd_foam_quad_ball',
+          mode: 'cool_roller',
+          phaseTag: 'Cool Down · 滾筒 / 按摩球',
+          equipMethod: 'Foam Roller 滾筒 或 按摩球／網球（牆邊或地面）',
+          title: '滾筒大腿前外側放鬆 ＋ 按摩球鬆肩胛縫 / 足底',
+          dose: '每部位慢滾 45 秒 · 激痛點停 15 秒',
+          timerSec: 90,
+          splitSides: true,
+          target: '股四頭肌前外側筋膜、菱形肌肩胛內側緣、足底筋膜（跑後必鬆）',
+          summary: '大面積大腿緊繃用 Foam Roller 慢滾；細面積死結（如肩胛骨縫冤痛、跑完腳板底緊）用一粒按摩球／網球靠牆或踩地精準解鎖！',
+          svgKey: 'cd_foam_quad_ball_svg',
+          setup: [
+            '【滾筒滾大腿】手肘撐墊成平板姿勢，將滾筒放喺右大髀前側下方（左腳可屈膝踩側邊地面分擔體重，控制痛感喺 10 分滿分嘅 5–6 分酸爽度，切勿痛到標眼水）。',
+            '【按摩球／網球】企喺牆邊將球夾喺「肩胛骨內側肉厚位與牆之間」（避開脊骨正中突起骨頭）；或坐／企用腳底踩住按摩球。'
+          ],
+          cues: [
+            '由膝蓋上方 5 cm 慢慢滾向髖部下方（避開直接壓菠蘿蓋骨頭），每秒只移動約 2–3 cm。',
+            '搵到特別酸緊嘅「激痛點（Trigger Point）」時，停喺該點深呼吸 15 秒，甚至可慢慢屈伸膝頭 3–4 下做動態筋膜鬆解！',
+            '跑完跑步機後用腳板底前後慢踩按摩球 45 秒，能有效預防足底筋膜炎與小腿代償緊繃。'
+          ],
+          mistakes: [
+            '直接死壓大腿正外側骨頭突位或膝蓋外側關節縫（應滾前外側 45° 股外側肌肉厚處）。',
+            '痛到咬牙切齒憋氣硬頂（過度疼痛會令交感神經緊繃，肌肉反而鎖得更死）。'
+          ],
+          videos: [
+            { shortLbl: '都大物治按摩球 ↗', label: '香港都會大學物理治療學系示範：按摩球深層放鬆（足底、小腿、肩背 5 大部位）', url: 'https://www.youtube.com/watch?v=NdVgu8Dy6Nw' },
+            { shortLbl: '港產肩胛按摩球 ↗', label: '香港凝聚物理治療中心：3 分鐘用按摩球靠牆放鬆肩胛骨內側菱形肌', url: 'https://www.youtube.com/watch?v=XRWpq_aXTbE' },
+            { shortLbl: '物治大腿滾筒片 ↗', label: '安健維康物理治療所：跟著物理治療師一起滾筒放鬆（大腿前側與外側篇）', url: 'https://www.youtube.com/watch?v=DqJggKznshE' }
+          ]
+        },
+        {
+          id: 'cd_parasym_breath',
+          mode: 'cool_roller',
+          phaseTag: 'Cool Down · 神經恢復收尾',
+          equipMethod: '零器材（坐喺更衣室長凳、靠牆或平躺瑜伽墊）',
+          title: '慢呼氣腹式呼吸 / 4-7-8 副交感神經恢復法',
+          dose: '5 至 6 次深慢循環（約 90 秒）',
+          timerSec: 90,
+          splitSides: false,
+          target: '橫膈膜、迷走神經激活（切換交感亢奮至副交感修復模式、幫助夜晚入睡）',
+          summary: '高強度重訓或夜跑後交感神經亢奮（容易夜晚眼光光難入睡）；最後用 90 秒做「吸短呼長」橫膈膜呼吸，令心率變異度與肌肉修復即刻啟動。',
+          svgKey: 'cd_breath_478_svg',
+          setup: [
+            '完成所有拉筋後，舒適坐直靠椅或仰臥屈膝喺墊上，一手輕放胸口、另一手輕放肚臍上方。',
+            '合埋眼或垂低視線，牙骹與雙肩完全鬆開下沉。'
+          ],
+          cues: [
+            '【運動後溫和版（免憋氣最順暢）】用鼻慢慢吸氣 4 秒（感覺肚皮手掌微微脹起，胸口手掌幾乎唔郁）→ 停 1–2 秒 → 口微微嘟起好似吹蠟燭咁極慢呼氣 6 至 8 秒。',
+            '【進階放鬆 4-7-8 版（心率已平靜時適用）】鼻吸 4 秒 → 輕柔屏息 7 秒 → 口慢呼 8 秒（若剛跑完仲微喘，直接用「吸 4 秒、呼 8 秒」免屏息版最舒服安全！）。',
+            '重複 5 至 6 個循環，做完會明顯感到肩頸鬆晒、心跳沉穩，正式為今課畫上完美句號。'
+          ],
+          mistakes: [
+            '用胸口同膊頭急促上下抽氣（變成胸式淺呼吸，反而刺激頸部輔助呼吸肌更緊）。',
+            '仲好喘氣嗰陣夾硬憋氣 7 秒引致頭暈（運動後首選免憋氣嘅「4 秒鼻吸＋8 秒慢呼」）。'
+          ],
+          videos: [
+            { shortLbl: '腹式深呼吸教學 ↗', label: '4-7-8 與腹式深呼吸標準示範：啟動運動後副交感修復力 — 健康 2.0', url: 'https://www.youtube.com/watch?v=sYDwONgry2A' }
+          ]
+        }
+      ];
+
+      const WARMUP_ROUTINES = {
+        gym_pre: {
+          label: '重訓前 5 分鐘標準熱身（動態＋首機半重）',
+          steps: ['wu_cardio_raise', 'wu_thoracic_arm', 'wu_hip_swing_squat', 'wu_ramp_halfset']
+        },
+        run_pre: {
+          label: '跑步／帶氧前 4 分鐘護膝防拗柴熱身',
+          steps: ['wu_cardio_raise', 'wu_ankle_calf_pump', 'wu_knee_hug_butt', 'wu_worlds_greatest']
+        },
+        band_pre: {
+          label: '彈力帶／輕 Cable 護肩護髖精準激活',
+          steps: ['wu_thoracic_arm', 'wu_band_er_pullapart', 'wu_band_crab_walk']
+        },
+        stand_post: {
+          label: '完操免落墊！扶機架企立全身拉筋',
+          steps: ['cd_walk_hr_taper', 'cd_pillar_chest', 'cd_rack_lat_hang', 'cd_stand_quad_ham_calf']
+        },
+        mat_post: {
+          label: '瑜伽墊深層開髖與下背舒緩拉筋',
+          steps: ['cd_walk_hr_taper', 'cd_pillar_chest', 'cd_mat_figure4', 'cd_mat_hipflex_child']
+        },
+        roller_post: {
+          label: '滾筒按摩球筋膜放鬆＋慢呼吸神經恢復',
+          steps: ['cd_walk_hr_taper', 'cd_foam_tspine', 'cd_foam_quad_ball', 'cd_parasym_breath']
+        }
+      };
+
+      let wuFilterMode = 'all';
+      let wuSearchQuery = '';
+      let wuAnimEnabled = true;
+      let currentWarmupModalId = null;
+
+      let wuActiveRoutineKey = 'gym_pre';
+      let wuCustomSoloId = null;
+      let wuStepIndex = 0;
+      let wuRemainSec = 60;
+      let wuTotalSec = 60;
+      let wuTimerRunning = false;
+      let wuTimerInterval = null;
+      let wuHalfChimed = false;
+
+      function getWarmupItem(id) {
+        for (let i = 0; i < WARMUP_COOLDOWN_DB.length; i++) {
+          if (WARMUP_COOLDOWN_DB[i].id === id) return WARMUP_COOLDOWN_DB[i];
+        }
+        return WARMUP_COOLDOWN_DB[0];
+      }
+
+      function buildWarmupAnimatedSvg(svgKey, labelText) {
+        const t = getThemeColors();
+        const bg = t.surfaceAlt;
+        const st = t.muted;
+        const bd = t.text;
+        const hi = t.c2;
+        const acc = t.c3;
+        let g = '';
+        let cap = '';
+
+        if (svgKey === 'wu_cardio_svg') {
+          cap = '4.5–5.5 km/h 輕鬆快行 3 分鐘 · 微暖唔喘氣';
+          g =
+            '<line x1="95" y1="168" x2="295" y2="168" stroke="' + st + '" stroke-width="7" stroke-linecap="round" opacity="0.65"/>' +
+            '<line x1="255" y1="74" x2="240" y2="168" stroke="' + st + '" stroke-width="5.5" stroke-linecap="round" opacity="0.6"/>' +
+            '<rect x="244" y="64" width="26" height="14" rx="4" fill="' + acc + '"/>' +
+            '<circle cx="182" cy="66" r="11" fill="' + bd + '" opacity="0.86"/>' +
+            '<line x1="182" y1="79" x2="178" y2="124" stroke="' + bd + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<g class="wu-a-pend">' +
+              '<line x1="178" y1="124" x2="158" y2="162" stroke="' + hi + '" stroke-width="8.5" stroke-linecap="round"/>' +
+              '<line x1="178" y1="124" x2="202" y2="162" stroke="' + bd + '" stroke-width="8" stroke-linecap="round" opacity="0.78"/>' +
+            '</g>' +
+            '<path d="M 180 90 L 204 108 M 180 90 L 156 108" stroke="' + hi + '" stroke-width="6" stroke-linecap="round" class="wu-a-slidex"/>' +
+            '<circle cx="132" cy="78" r="15" fill="' + acc + '" opacity="0.22" class="wu-a-breathe"/>' +
+            '<path d="M 122 78 L 128 78 L 131 70 L 135 86 L 138 78 L 144 78" fill="none" stroke="' + acc + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+        } else if (svgKey === 'wu_arm_circle_svg') {
+          cap = '雙臂大畫圈 ＋ 動態水平開胸夾背 12 下（唔死拉）';
+          g =
+            '<circle cx="198" cy="64" r="11.5" fill="' + bd + '" opacity="0.86"/>' +
+            '<line x1="198" y1="78" x2="198" y2="134" stroke="' + bd + '" stroke-width="10" stroke-linecap="round"/>' +
+            '<line x1="198" y1="134" x2="184" y2="174" stroke="' + bd + '" stroke-width="8" stroke-linecap="round" opacity="0.78"/>' +
+            '<line x1="198" y1="134" x2="212" y2="174" stroke="' + bd + '" stroke-width="8" stroke-linecap="round" opacity="0.78"/>' +
+            '<circle cx="198" cy="94" r="34" fill="none" stroke="' + acc + '" stroke-width="2.5" stroke-dasharray="5,4" class="wu-a-pulse"/>' +
+            '<g class="wu-a-expand">' +
+              '<line x1="138" y1="92" x2="258" y2="92" stroke="' + hi + '" stroke-width="7" stroke-linecap="round"/>' +
+              '<circle cx="138" cy="92" r="5" fill="' + acc + '"/>' +
+              '<circle cx="258" cy="92" r="5" fill="' + acc + '"/>' +
+            '</g>' +
+            '<circle cx="198" cy="92" r="8" fill="' + hi + '" class="wu-a-pulse"/>';
+        } else if (svgKey === 'wu_leg_swing_svg') {
+          cap = '單手扶機架 · 鐘擺式前後及左右擺腿各 10 下';
+          g =
+            '<line x1="132" y1="42" x2="132" y2="176" stroke="' + st + '" stroke-width="8" stroke-linecap="round" opacity="0.68"/>' +
+            '<line x1="108" y1="176" x2="288" y2="176" stroke="' + st + '" stroke-width="4" stroke-linecap="round" opacity="0.45"/>' +
+            '<circle cx="192" cy="62" r="11" fill="' + bd + '" opacity="0.86"/>' +
+            '<line x1="192" y1="75" x2="192" y2="124" stroke="' + bd + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<line x1="190" y1="88" x2="134" y2="92" stroke="' + bd + '" stroke-width="6" stroke-linecap="round"/>' +
+            '<circle cx="134" cy="92" r="5" fill="' + acc + '"/>' +
+            '<line x1="192" y1="124" x2="190" y2="174" stroke="' + bd + '" stroke-width="8.5" stroke-linecap="round" opacity="0.82"/>' +
+            '<g class="wu-a-pend">' +
+              '<line x1="192" y1="124" x2="236" y2="156" stroke="' + hi + '" stroke-width="9" stroke-linecap="round"/>' +
+            '</g>' +
+            '<circle cx="192" cy="124" r="6.5" fill="' + acc + '"/>' +
+            '<path d="M 162 158 Q 204 172 248 144" fill="none" stroke="' + hi + '" stroke-width="3" stroke-dasharray="4,3"/>';
+        } else if (svgKey === 'wu_halfset_svg') {
+          cap = '首部大機只掛約 50% 輕餅 · 慢做 12–15 下校準軌跡';
+          g =
+            '<line x1="104" y1="176" x2="296" y2="176" stroke="' + st + '" stroke-width="5" stroke-linecap="round" opacity="0.48"/>' +
+            '<line x1="148" y1="46" x2="122" y2="176" stroke="' + st + '" stroke-width="6.5" stroke-linecap="round" opacity="0.62"/>' +
+            '<rect x="134" y="144" width="42" height="9" rx="4" fill="' + st + '" opacity="0.72"/>' +
+            '<circle cx="158" cy="72" r="11" fill="' + bd + '" opacity="0.86"/>' +
+            '<line x1="156" y1="86" x2="150" y2="142" stroke="' + bd + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<line x1="150" y1="142" x2="184" y2="174" stroke="' + bd + '" stroke-width="8" stroke-linecap="round" opacity="0.78"/>' +
+            '<g class="wu-a-slidex">' +
+              '<line x1="160" y1="98" x2="218" y2="94" stroke="' + hi + '" stroke-width="6.5" stroke-linecap="round"/>' +
+              '<line x1="150" y1="48" x2="226" y2="136" stroke="' + bd + '" stroke-width="5.5" stroke-linecap="round" opacity="0.8"/>' +
+              '<circle cx="226" cy="136" r="13" fill="' + acc + '"/>' +
+              '<text x="226" y="140" text-anchor="middle" font-size="9" font-weight="800" fill="#FFFFFF">50%</text>' +
+            '</g>' +
+            '<path d="M 234 94 L 280 94" stroke="' + hi + '" stroke-width="3" stroke-dasharray="4,3"/>';
+        } else if (svgKey === 'wu_ankle_calf_svg') {
+          cap = '足踝畫圈防拗柴 ＋ 雙腳動態踮腳 15 下預熱跟腱';
+          g =
+            '<line x1="112" y1="176" x2="284" y2="176" stroke="' + st + '" stroke-width="5" stroke-linecap="round" opacity="0.5"/>' +
+            '<g class="wu-a-lift">' +
+              '<circle cx="176" cy="58" r="11" fill="' + bd + '" opacity="0.86"/>' +
+              '<line x1="176" y1="71" x2="176" y2="122" stroke="' + bd + '" stroke-width="9.5" stroke-linecap="round"/>' +
+              '<line x1="176" y1="122" x2="172" y2="164" stroke="' + hi + '" stroke-width="9" stroke-linecap="round"/>' +
+              '<line x1="172" y1="164" x2="188" y2="173" stroke="' + acc + '" stroke-width="7" stroke-linecap="round"/>' +
+            '</g>' +
+            '<circle cx="246" cy="138" r="20" fill="none" stroke="' + hi + '" stroke-width="3" stroke-dasharray="5,3" class="wu-a-pulse"/>' +
+            '<text x="246" y="142" text-anchor="middle" font-size="10" font-weight="700" fill="' + hi + '">踝繞環</text>';
+        } else if (svgKey === 'wu_kneehug_svg') {
+          cap = '交替抱膝停 1 秒即換腳 ＋ 原地輕快踢臀 20 下';
+          g =
+            '<line x1="118" y1="176" x2="278" y2="176" stroke="' + st + '" stroke-width="4.5" stroke-linecap="round" opacity="0.5"/>' +
+            '<circle cx="188" cy="58" r="11" fill="' + bd + '" opacity="0.86"/>' +
+            '<line x1="188" y1="71" x2="188" y2="124" stroke="' + bd + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<line x1="188" y1="124" x2="188" y2="174" stroke="' + bd + '" stroke-width="8.5" stroke-linecap="round" opacity="0.84"/>' +
+            '<g class="wu-a-lift">' +
+              '<path d="M 188 124 L 218 98 L 214 134" fill="none" stroke="' + hi + '" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<line x1="190" y1="86" x2="218" y2="104" stroke="' + acc + '" stroke-width="6" stroke-linecap="round"/>' +
+            '</g>';
+        } else if (svgKey === 'wu_wgs_svg') {
+          cap = '大跨步低弓箭步 · 手撐地或凳面 · 呼氣向天轉開胸椎';
+          g =
+            '<line x1="92" y1="174" x2="304" y2="174" stroke="' + st + '" stroke-width="4.5" stroke-linecap="round" opacity="0.5"/>' +
+            '<circle cx="226" cy="96" r="10.5" fill="' + bd + '" opacity="0.86"/>' +
+            '<line x1="216" y1="104" x2="168" y2="132" stroke="' + hi + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<line x1="168" y1="132" x2="112" y2="170" stroke="' + bd + '" stroke-width="8.5" stroke-linecap="round" opacity="0.82"/>' +
+            '<path d="M 168 132 L 218 132 L 222 172" fill="none" stroke="' + hi + '" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '<line x1="210" y1="108" x2="208" y2="172" stroke="' + bd + '" stroke-width="6.5" stroke-linecap="round"/>' +
+            '<g class="wu-a-lift">' +
+              '<line x1="210" y1="104" x2="244" y2="52" stroke="' + acc + '" stroke-width="7" stroke-linecap="round"/>' +
+              '<circle cx="244" cy="52" r="5" fill="' + acc + '"/>' +
+            '</g>';
+        } else if (svgKey === 'wu_band_er_svg') {
+          cap = '手肘貼實腰側屈 90° · 輕彈力帶向外旋拉開喚醒肩袖';
+          g =
+            '<circle cx="198" cy="60" r="11.5" fill="' + bd + '" opacity="0.86"/>' +
+            '<line x1="198" y1="74" x2="198" y2="134" stroke="' + bd + '" stroke-width="10" stroke-linecap="round"/>' +
+            '<line x1="198" y1="134" x2="182" y2="174" stroke="' + bd + '" stroke-width="8" stroke-linecap="round" opacity="0.8"/>' +
+            '<line x1="198" y1="134" x2="214" y2="174" stroke="' + bd + '" stroke-width="8" stroke-linecap="round" opacity="0.8"/>' +
+            '<line x1="184" y1="84" x2="180" y2="114" stroke="' + bd + '" stroke-width="6.5" stroke-linecap="round"/>' +
+            '<line x1="212" y1="84" x2="216" y2="114" stroke="' + bd + '" stroke-width="6.5" stroke-linecap="round"/>' +
+            '<circle cx="180" cy="114" r="5" fill="' + acc + '"/>' +
+            '<circle cx="216" cy="114" r="5" fill="' + acc + '"/>' +
+            '<g class="wu-a-expand">' +
+              '<line x1="180" y1="114" x2="144" y2="114" stroke="' + hi + '" stroke-width="6.5" stroke-linecap="round"/>' +
+              '<line x1="216" y1="114" x2="252" y2="114" stroke="' + hi + '" stroke-width="6.5" stroke-linecap="round"/>' +
+              '<line x1="144" y1="114" x2="252" y2="114" stroke="' + acc + '" stroke-width="4" stroke-dasharray="4,3"/>' +
+            '</g>';
+        } else if (svgKey === 'wu_crab_walk_svg') {
+          cap = '彈力圈套膝上 · 1/3 微蹲膝朝外 · 左右橫行喚醒臀中肌';
+          g =
+            '<line x1="98" y1="176" x2="298" y2="176" stroke="' + st + '" stroke-width="4.5" stroke-linecap="round" opacity="0.5"/>' +
+            '<g class="wu-a-slidex">' +
+              '<circle cx="198" cy="64" r="11" fill="' + bd + '" opacity="0.86"/>' +
+              '<line x1="198" y1="77" x2="198" y2="122" stroke="' + bd + '" stroke-width="10" stroke-linecap="round"/>' +
+              '<path d="M 198 122 L 168 144 L 164 174" fill="none" stroke="' + hi + '" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<path d="M 198 122 L 228 144 L 232 174" fill="none" stroke="' + hi + '" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<rect x="163" y="135" width="70" height="7" rx="3.5" fill="' + acc + '"/>' +
+            '</g>' +
+            '<path d="M 124 122 L 146 122 M 250 122 L 272 122" stroke="' + hi + '" stroke-width="3.5" stroke-linecap="round"/>';
+        } else if (svgKey === 'cd_slow_walk_svg') {
+          cap = '3.5–4.5 km/h 慢走 2–3 分鐘 · 鼻吸 3 秒口慢呼 6 秒降心率';
+          g =
+            '<line x1="92" y1="174" x2="298" y2="174" stroke="' + st + '" stroke-width="5" stroke-linecap="round" opacity="0.5"/>' +
+            '<circle cx="164" cy="68" r="11" fill="' + bd + '" opacity="0.86"/>' +
+            '<line x1="164" y1="81" x2="164" y2="128" stroke="' + bd + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<line x1="164" y1="128" x2="150" y2="172" stroke="' + bd + '" stroke-width="8" stroke-linecap="round" opacity="0.8"/>' +
+            '<line x1="164" y1="128" x2="180" y2="172" stroke="' + hi + '" stroke-width="8" stroke-linecap="round"/>' +
+            '<path d="M 212 72 Q 226 52 238 82 T 266 94 T 296 102" fill="none" stroke="' + hi + '" stroke-width="3.5" stroke-linecap="round" class="wu-a-pulse"/>' +
+            '<text x="254" y="124" text-anchor="middle" font-size="10.5" font-weight="700" fill="' + hi + '">心率平穩回落</text>';
+        } else if (svgKey === 'cd_chest_pillar_svg') {
+          cap = '免落墊！前臂貼實直柱 · 微轉身定住呼吸拉開胸肌前膊';
+          g =
+            '<line x1="138" y1="38" x2="138" y2="178" stroke="' + st + '" stroke-width="9" stroke-linecap="round" opacity="0.72"/>' +
+            '<line x1="145" y1="68" x2="145" y2="104" stroke="' + acc + '" stroke-width="6.5" stroke-linecap="round"/>' +
+            '<g class="wu-a-slidex">' +
+              '<circle cx="196" cy="66" r="11" fill="' + bd + '" opacity="0.86"/>' +
+              '<line x1="196" y1="79" x2="198" y2="132" stroke="' + bd + '" stroke-width="9.5" stroke-linecap="round"/>' +
+              '<ellipse cx="184" cy="96" rx="11" ry="13" fill="' + hi + '" class="wu-a-pulse"/>' +
+              '<line x1="186" y1="96" x2="146" y2="98" stroke="' + hi + '" stroke-width="6.5" stroke-linecap="round"/>' +
+              '<line x1="198" y1="132" x2="182" y2="174" stroke="' + bd + '" stroke-width="8" stroke-linecap="round" opacity="0.8"/>' +
+              '<line x1="198" y1="132" x2="218" y2="174" stroke="' + bd + '" stroke-width="8" stroke-linecap="round" opacity="0.8"/>' +
+            '</g>' +
+            '<path d="M 222 96 L 256 96" stroke="' + hi + '" stroke-width="3" stroke-dasharray="4,3"/>';
+        } else if (svgKey === 'cd_lat_hang_svg') {
+          cap = '免落墊！手捉穩固機架直柱 · 屈膝向後沉臀拉長背闊肌';
+          g =
+            '<line x1="128" y1="40" x2="128" y2="178" stroke="' + st + '" stroke-width="9" stroke-linecap="round" opacity="0.72"/>' +
+            '<circle cx="132" cy="94" r="6" fill="' + acc + '"/>' +
+            '<g class="wu-a-slidex">' +
+              '<line x1="134" y1="94" x2="184" y2="98" stroke="' + hi + '" stroke-width="6.5" stroke-linecap="round"/>' +
+              '<circle cx="192" cy="88" r="10.5" fill="' + bd + '" opacity="0.86"/>' +
+              '<line x1="186" y1="98" x2="242" y2="128" stroke="' + hi + '" stroke-width="11.5" stroke-linecap="round" class="wu-a-pulse"/>' +
+              '<path d="M 242 128 L 214 152 L 212 176" fill="none" stroke="' + bd + '" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</g>' +
+            '<path d="M 252 128 L 284 138" stroke="' + hi + '" stroke-width="3" stroke-dasharray="4,3"/>';
+        } else if (svgKey === 'cd_stand_legs_svg') {
+          cap = '免落墊扶機架：捉腳背拉四頭肌 · 推臀拉後腿 · 弓步壓小腿';
+          g =
+            '<line x1="126" y1="42" x2="126" y2="178" stroke="' + st + '" stroke-width="8" stroke-linecap="round" opacity="0.7"/>' +
+            '<circle cx="186" cy="60" r="11" fill="' + bd + '" opacity="0.86"/>' +
+            '<line x1="186" y1="73" x2="186" y2="124" stroke="' + bd + '" stroke-width="9.5" stroke-linecap="round"/>' +
+            '<line x1="184" y1="88" x2="128" y2="92" stroke="' + bd + '" stroke-width="6" stroke-linecap="round"/>' +
+            '<line x1="186" y1="124" x2="184" y2="174" stroke="' + bd + '" stroke-width="8.5" stroke-linecap="round" opacity="0.82"/>' +
+            '<path d="M 188 124 L 190 162 L 216 128" fill="none" stroke="' + hi + '" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" class="wu-a-pulse"/>' +
+            '<line x1="190" y1="86" x2="216" y2="126" stroke="' + acc + '" stroke-width="5.5" stroke-linecap="round"/>';
+        } else if (svgKey === 'cd_figure4_svg') {
+          cap = '平躺瑜伽墊搭 4 字腳 · 雙手抱大髀拉向胸口鬆臀部梨狀肌';
+          g =
+            '<rect x="84" y="164" width="228" height="9" rx="4.5" fill="' + st + '" opacity="0.55"/>' +
+            '<circle cx="118" cy="150" r="10.5" fill="' + bd + '" opacity="0.86"/>' +
+            '<line x1="130" y1="154" x2="196" y2="156" stroke="' + bd + '" stroke-width="10" stroke-linecap="round"/>' +
+            '<g class="wu-a-slidex">' +
+              '<path d="M 196 156 L 178 110 L 222 108" fill="none" stroke="' + bd + '" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<line x1="196" y1="156" x2="184" y2="114" stroke="' + hi + '" stroke-width="10.5" stroke-linecap="round" class="wu-a-pulse"/>' +
+              '<line x1="152" y1="146" x2="180" y2="116" stroke="' + acc + '" stroke-width="5.5" stroke-linecap="round"/>' +
+            '</g>';
+        } else if (svgKey === 'cd_hipflex_lunge_svg') {
+          cap = '半跪先收腹夾臀（骨盆後傾）再微前移 · 解鎖髂腰肌唔拗腰';
+          g =
+            '<rect x="88" y="168" width="220" height="8" rx="4" fill="' + st + '" opacity="0.52"/>' +
+            '<g class="wu-a-slidex">' +
+              '<circle cx="192" cy="64" r="10.5" fill="' + bd + '" opacity="0.86"/>' +
+              '<line x1="192" y1="77" x2="192" y2="126" stroke="' + bd + '" stroke-width="9.5" stroke-linecap="round"/>' +
+              '<path d="M 192 126 L 234 126 L 236 166" fill="none" stroke="' + bd + '" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<path d="M 192 126 L 154 166 L 118 166" fill="none" stroke="' + hi + '" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" class="wu-a-pulse"/>' +
+              '<circle cx="184" cy="134" r="7" fill="' + acc + '"/>' +
+            '</g>';
+        } else if (svgKey === 'cd_foam_tspine_svg') {
+          cap = '雙手托頭 · 滾筒只滾上中背胸椎打開寒背 · 嚴禁滾壓下腰椎';
+          g =
+            '<rect x="84" y="166" width="228" height="8" rx="4" fill="' + st + '" opacity="0.52"/>' +
+            '<g class="wu-a-slidex">' +
+              '<circle cx="158" cy="148" r="16" fill="' + acc + '"/>' +
+              '<circle cx="158" cy="148" r="5" fill="' + bg + '"/>' +
+              '<circle cx="122" cy="116" r="10" fill="' + bd + '" opacity="0.86"/>' +
+              '<path d="M 130 122 Q 160 132 204 152" fill="none" stroke="' + hi + '" stroke-width="10.5" stroke-linecap="round"/>' +
+              '<path d="M 204 152 L 236 122 L 260 164" fill="none" stroke="' + bd + '" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+            '</g>' +
+            '<text x="206" y="102" font-size="10.5" font-weight="700" fill="' + t.c4 + '">只滾上背 · 勿壓下腰</text>';
+        } else if (svgKey === 'cd_foam_quad_ball_svg') {
+          cap = '滾筒慢滾大腿前外側 ＋ 按摩球靠牆／踩地鬆肩胛縫與足底';
+          g =
+            '<rect x="84" y="166" width="228" height="8" rx="4" fill="' + st + '" opacity="0.52"/>' +
+            '<g class="wu-a-slidex">' +
+              '<circle cx="196" cy="150" r="14" fill="' + acc + '"/>' +
+              '<circle cx="126" cy="116" r="10" fill="' + bd + '" opacity="0.86"/>' +
+              '<path d="M 136 124 L 136 162 L 154 162" fill="none" stroke="' + bd + '" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<line x1="138" y1="124" x2="262" y2="142" stroke="' + hi + '" stroke-width="10.5" stroke-linecap="round"/>' +
+            '</g>' +
+            '<circle cx="276" cy="92" r="12" fill="' + hi + '" class="wu-a-pulse"/>' +
+            '<text x="276" y="72" text-anchor="middle" font-size="10" font-weight="700" fill="' + hi + '">按摩球痛點</text>';
+        } else {
+          cap = '鼻慢吸 4 秒脹起肚皮 · 口慢呼 6–8 秒啟動副交感神經修復';
+          g =
+            '<circle cx="198" cy="106" r="46" fill="' + hi + '" opacity="0.18" class="wu-a-breathe"/>' +
+            '<circle cx="198" cy="106" r="30" fill="none" stroke="' + acc + '" stroke-width="3" stroke-dasharray="5,4" class="wu-a-breathe"/>' +
+            '<circle cx="198" cy="68" r="11" fill="' + bd + '" opacity="0.86"/>' +
+            '<line x1="198" y1="81" x2="198" y2="132" stroke="' + bd + '" stroke-width="10" stroke-linecap="round"/>' +
+            '<path d="M 172 146 L 198 132 L 224 146" fill="none" stroke="' + bd + '" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>';
+        }
+
+        return '<svg viewBox="0 0 396 204" style="width:100%;max-width:410px;height:auto;display:block;border-radius:10px;" role="img" aria-label="' + escapeHtml(labelText) + '動態示範圖">' +
+          '<rect width="396" height="204" rx="12" fill="' + bg + '"/>' +
+          '<g transform="translate(14, 14)" font-size="10.5" fill="' + st + '">' +
+            '<circle cx="5" cy="5" r="4.5" fill="' + acc + '"/><text x="14" y="9">支點 / 器材位置</text>' +
+            '<circle cx="114" cy="5" r="4.5" fill="' + hi + '"/><text x="123" y="9">動態軌跡與目標部位</text>' +
+          '</g>' +
+          g +
+          '<text x="198" y="194" fill="' + bd + '" font-size="11" font-weight="600" text-anchor="middle">' + escapeHtml(cap) + '</text>' +
+        '</svg>';
+      }
+
+      function formatMMSS(sec) {
+        const s = Math.max(0, Math.round(Number(sec) || 0));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return (m < 10 ? '0' + m : '' + m) + ':' + (r < 10 ? '0' + r : '' + r);
+      }
+
+      function stopWarmupTimerInterval() {
+        if (wuTimerInterval) {
+          clearInterval(wuTimerInterval);
+          wuTimerInterval = null;
+        }
+        wuTimerRunning = false;
+      }
+
+      function playGentleWarmupChime() {
+        try {
+          unlockAudioEngine();
+          if (audioCtx) scheduleWebAudioBell(true);
+          else playWavFallback();
+        } catch (e) {}
+      }
+
+      function getActiveWarmupSequenceIds() {
+        if (wuCustomSoloId) return [wuCustomSoloId];
+        const r = WARMUP_ROUTINES[wuActiveRoutineKey] || WARMUP_ROUTINES.gym_pre;
+        return r.steps;
+      }
+
+      function loadWarmupStepState(idx) {
+        stopWarmupTimerInterval();
+        const ids = getActiveWarmupSequenceIds();
+        wuStepIndex = Math.max(0, Math.min(ids.length - 1, idx));
+        const item = getWarmupItem(ids[wuStepIndex]);
+        wuTotalSec = item.timerSec || 60;
+        wuRemainSec = wuTotalSec;
+        wuHalfChimed = false;
+        renderWarmupPlayerStage();
+      }
+
+      function renderWarmupPlayerStage() {
+        const stage = document.getElementById('warmup-player-stage');
+        if (!stage) return;
+        const toggleBtn = document.getElementById('btn-wu-toggle-stage');
+        if (toggleBtn) {
+          toggleBtn.textContent = stage.classList.contains('hidden') ? '展開跟練示範台' : '收起跟練示範台';
+        }
+        document.querySelectorAll('.wu-routine-btn').forEach(function (b) {
+          b.classList.toggle('active', !wuCustomSoloId && b.getAttribute('data-wu-routine') === wuActiveRoutineKey);
+        });
+
+        const ids = getActiveWarmupSequenceIds();
+        if (wuStepIndex >= ids.length) wuStepIndex = 0;
+        const item = getWarmupItem(ids[wuStepIndex]);
+
+        const dotsBox = document.getElementById('wu-player-step-dots');
+        if (dotsBox) {
+          dotsBox.innerHTML = ids.map(function (sid, i) {
+            const it = getWarmupItem(sid);
+            const shortT = it.title.split('（')[0];
+            return '<button type="button" data-wu-step-idx="' + i + '" class="wu-step-dot' + (i === wuStepIndex ? ' active' : '') + '">' + (i + 1) + '. ' + escapeHtml(shortT) + '</button>';
+          }).join('');
+          dotsBox.querySelectorAll('[data-wu-step-idx]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              loadWarmupStepState(Number(btn.getAttribute('data-wu-step-idx')) || 0);
+            });
+          });
+        }
+
+        const cntEl = document.getElementById('wu-player-step-counter');
+        if (cntEl) cntEl.textContent = '第 ' + (wuStepIndex + 1) + ' / ' + ids.length + ' 步';
+
+        const svgBox = document.getElementById('wu-player-svg-box');
+        if (svgBox) svgBox.innerHTML = buildWarmupAnimatedSvg(item.svgKey, item.title);
+
+        const mBadge = document.getElementById('wu-player-mode-badge');
+        if (mBadge) mBadge.textContent = item.phaseTag + ' ｜ ' + item.equipMethod;
+
+        const tEl = document.getElementById('wu-player-title');
+        if (tEl) tEl.textContent = item.title;
+
+        const tgEl = document.getElementById('wu-player-target');
+        if (tgEl) tgEl.textContent = '針對：' + item.target + '（建議：' + item.dose + '）';
+
+        updateWarmupPlayerClockDOM(item);
+
+        const cuesEl = document.getElementById('wu-player-cues');
+        if (cuesEl) {
+          cuesEl.innerHTML = item.cues.map(function (c) {
+            return '<li>' + escapeHtml(c) + '</li>';
+          }).join('');
+        }
+
+        const vidRow = document.getElementById('wu-player-vid-row');
+        if (vidRow) {
+          vidRow.innerHTML = item.videos.map(function (v) {
+            return '<a href="' + escapeHtml(v.url) + '" target="_blank" rel="noopener noreferrer" class="video-link-pill" style="font-size:12px;">' + escapeHtml(v.shortLbl) + '</a>';
+          }).join('');
+        }
+      }
+
+      function updateWarmupPlayerClockDOM(item) {
+        const curItem = item || getWarmupItem(getActiveWarmupSequenceIds()[wuStepIndex]);
+        const clk = document.getElementById('wu-player-clock');
+        if (clk) clk.textContent = formatMMSS(wuRemainSec);
+        const pct = wuTotalSec > 0 ? Math.min(100, Math.max(0, ((wuTotalSec - wuRemainSec) / wuTotalSec) * 100)) : 0;
+        const bar = document.getElementById('wu-player-bar');
+        if (bar) bar.style.width = pct.toFixed(1) + '%';
+
+        const playBtn = document.getElementById('btn-wu-play-pause');
+        if (playBtn) playBtn.textContent = wuTimerRunning ? '暫停計時' : (wuRemainSec < wuTotalSec && wuRemainSec > 0 ? '繼續計時' : '開始倒數');
+
+        const sideBan = document.getElementById('wu-player-side-banner');
+        if (sideBan) {
+          if (wuRemainSec === 0) {
+            sideBan.textContent = '已完成本步！可撳下一步繼續';
+            sideBan.style.color = 'var(--c2)';
+          } else if (curItem.splitSides) {
+            const half = Math.floor(wuTotalSec / 2);
+            if (wuRemainSec <= half) {
+              sideBan.textContent = '請換另一邊（第二側進行中）';
+              sideBan.style.color = 'var(--c4)';
+            } else {
+              sideBan.textContent = '第一側進行中（過半會響鈴提醒換邊）';
+              sideBan.style.color = 'var(--c3)';
+            }
+          } else {
+            sideBan.textContent = wuTimerRunning ? '跟住上方動態示範流暢呼吸' : '準備就緒 · 點按開始倒數';
+            sideBan.style.color = 'var(--c3)';
+          }
+        }
+      }
+
+      function toggleWarmupTimerPlay() {
+        unlockAudioEngine();
+        const ids = getActiveWarmupSequenceIds();
+        const curItem = getWarmupItem(ids[wuStepIndex]);
+        if (wuTimerRunning) {
+          stopWarmupTimerInterval();
+          updateWarmupPlayerClockDOM(curItem);
+          return;
+        }
+        if (wuRemainSec <= 0) {
+          wuRemainSec = wuTotalSec;
+          wuHalfChimed = false;
+        }
+        wuTimerRunning = true;
+        updateWarmupPlayerClockDOM(curItem);
+        wuTimerInterval = setInterval(function () {
+          wuRemainSec = Math.max(0, wuRemainSec - 1);
+          const half = Math.floor(wuTotalSec / 2);
+          if (curItem.splitSides && !wuHalfChimed && wuRemainSec === half && half > 5) {
+            wuHalfChimed = true;
+            playGentleWarmupChime();
+            showToast('已過一半時間，請換另一邊繼續！', false);
+          }
+          updateWarmupPlayerClockDOM(curItem);
+          if (wuRemainSec <= 0) {
+            stopWarmupTimerInterval();
+            playGentleWarmupChime();
+            if (wuStepIndex < ids.length - 1) {
+              showToast('完成本步！已為你跳至下一步，按「開始倒數」即可繼續', false);
+              loadWarmupStepState(wuStepIndex + 1);
+            } else {
+              updateWarmupPlayerClockDOM(curItem);
+              showToast('已完成整套熱身／拉筋跟練！', false);
+            }
+          }
+        }, 1000);
+      }
+
+      function startWarmupSoloTimer(itemId) {
+        wuCustomSoloId = itemId;
+        const stage = document.getElementById('warmup-player-stage');
+        if (stage) stage.classList.remove('hidden');
+        loadWarmupStepState(0);
+        toggleWarmupTimerPlay();
+        const card = document.getElementById('warmup-guided-card');
+        if (card && typeof card.scrollIntoView === 'function') {
+          card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      function openWarmupModal(itemId) {
+        const item = getWarmupItem(itemId);
+        currentWarmupModalId = item.id;
+        document.getElementById('wu-modal-phase-badge').textContent = item.phaseTag;
+        document.getElementById('wu-modal-dose-chip').textContent = item.dose;
+        document.getElementById('wu-modal-title').textContent = item.title;
+        document.getElementById('wu-modal-target').textContent = '器材／場地方式：' + item.equipMethod + ' ｜ 目標部位：' + item.target;
+        document.getElementById('wu-modal-svg-box').innerHTML = buildWarmupAnimatedSvg(item.svgKey, item.title);
+
+        document.getElementById('wu-modal-setup-list').innerHTML = item.setup.map(function (s) {
+          return '<li>' + escapeHtml(s) + '</li>';
+        }).join('');
+        document.getElementById('wu-modal-cues-list').innerHTML = item.cues.map(function (s) {
+          return '<li>' + escapeHtml(s) + '</li>';
+        }).join('');
+        document.getElementById('wu-modal-mistakes-list').innerHTML = item.mistakes.map(function (s) {
+          return '<li>' + escapeHtml(s) + '</li>';
+        }).join('');
+
+        const qEnc = encodeURIComponent(item.title.split('（')[0] + ' 物理治療 教學');
+        const vHtml = item.videos.map(function (v) {
+          return '<a href="' + escapeHtml(v.url) + '" target="_blank" rel="noopener noreferrer" class="video-link-pill" style="justify-content:flex-start;text-align:left;">' + escapeHtml(v.label) + ' ↗</a>';
+        }).join('') +
+        '<a href="https://www.youtube.com/results?search_query=' + qEnc + '" target="_blank" rel="noopener noreferrer" class="video-link-pill" style="color:var(--muted);">更多「' + escapeHtml(item.title.split('（')[0]) + '」YouTube 示範搜尋 ↗</a>';
+        document.getElementById('wu-modal-videos-list').innerHTML = vHtml;
+
+        document.getElementById('warmup-detail-modal').classList.remove('hidden');
+      }
+
+      function renderWarmupTab() {
+        const viewEl = document.getElementById('view-warmup');
+        const modalEl = document.getElementById('warmup-detail-modal');
+        if (viewEl) viewEl.classList.toggle('wu-anim-paused', !wuAnimEnabled);
+        if (modalEl) modalEl.classList.toggle('wu-anim-paused', !wuAnimEnabled);
+
+        const animBtn = document.getElementById('btn-toggle-wu-anim');
+        if (animBtn) {
+          animBtn.classList.toggle('active', wuAnimEnabled);
+          animBtn.textContent = wuAnimEnabled ? '動態示範：開啟' : '動態示範：靜態';
+        }
+
+        const allBtn = document.getElementById('wmode-all-btn');
+        if (allBtn) allBtn.textContent = '全部教學 (' + WARMUP_COOLDOWN_DB.length + ')';
+
+        document.querySelectorAll('.wmode-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-wmode') === wuFilterMode);
+        });
+
+        renderWarmupPlayerStage();
+
+        const q = (wuSearchQuery || '').trim().toLowerCase();
+        const filtered = WARMUP_COOLDOWN_DB.filter(function (it) {
+          const matchMode = wuFilterMode === 'all' || it.mode === wuFilterMode;
+          const matchQ = !q ||
+            it.title.toLowerCase().indexOf(q) !== -1 ||
+            it.target.toLowerCase().indexOf(q) !== -1 ||
+            it.equipMethod.toLowerCase().indexOf(q) !== -1 ||
+            it.summary.toLowerCase().indexOf(q) !== -1 ||
+            it.phaseTag.toLowerCase().indexOf(q) !== -1;
+          return matchMode && matchQ;
+        });
+
+        const grid = document.getElementById('warmup-cards-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;color:var(--muted);">搵唔到相符熱身或拉筋教學，試吓輸入「免落墊」、「滾筒」、「肩袖」、「護膝」或「梨狀肌」。</div>';
+          return;
+        }
+
+        filtered.forEach(function (it) {
+          const card = document.createElement('div');
+          card.className = 'card stack-md';
+          card.style.display = 'flex';
+          card.style.flexDirection = 'column';
+          card.style.justifyContent = 'space-between';
+          const v0 = it.videos[0];
+          const v1 = it.videos[1] || it.videos[0];
+          const dualVidHtml = it.videos.length > 1
+            ? '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">' +
+                '<a href="' + escapeHtml(v0.url) + '" target="_blank" rel="noopener noreferrer" class="video-link-pill" style="font-size:11.5px;padding:5px 6px;" title="' + escapeHtml(v0.label) + '">' + escapeHtml(v0.shortLbl) + '</a>' +
+                '<a href="' + escapeHtml(v1.url) + '" target="_blank" rel="noopener noreferrer" class="video-link-pill" style="font-size:11.5px;padding:5px 6px;" title="' + escapeHtml(v1.label) + '">' + escapeHtml(v1.shortLbl) + '</a>' +
+              '</div>'
+            : '<a href="' + escapeHtml(v0.url) + '" target="_blank" rel="noopener noreferrer" class="video-link-pill" style="font-size:11.5px;padding:5px 8px;" title="' + escapeHtml(v0.label) + '">' + escapeHtml(v0.shortLbl) + '</a>';
+
+          card.innerHTML =
+            '<div class="stack-md">' +
+              '<div class="wu-svg-wrap" style="display:flex;justify-content:center;">' + buildWarmupAnimatedSvg(it.svgKey, it.title) + '</div>' +
+              '<div>' +
+                '<div class="flex-row-wrap" style="gap:5px;align-items:center;">' +
+                  '<span class="stat-chip" style="font-weight:700;color:var(--accent);">' + escapeHtml(it.phaseTag) + '</span>' +
+                  '<span class="stat-chip">' + escapeHtml(it.dose) + '</span>' +
+                '</div>' +
+                '<h3 style="font-size:1rem;font-weight:700;margin-top:7px;">' + escapeHtml(it.title) + '</h3>' +
+                '<p style="font-size:var(--fs-xs);color:var(--c2);font-weight:600;margin-top:3px;">方式：' + escapeHtml(it.equipMethod) + '</p>' +
+                '<p style="font-size:var(--fs-xs);color:var(--muted);line-height:1.52;margin-top:4px;">' + escapeHtml(it.summary) + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="stack-md" style="padding-top:6px;gap:6px;">' +
+              '<div style="display:grid;grid-template-columns:1.35fr 0.85fr;gap:6px;">' +
+                '<button type="button" data-wu-open-modal="' + it.id + '" class="pill-btn pill-sm">文字步驟與避坑</button>' +
+                '<button type="button" data-wu-solo-timer="' + it.id + '" class="pill-btn pill-sm pill-btn-good">跟住計時</button>' +
+              '</div>' +
+              dualVidHtml +
+            '</div>';
+          grid.appendChild(card);
+        });
+
+        grid.querySelectorAll('[data-wu-open-modal]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            openWarmupModal(btn.getAttribute('data-wu-open-modal'));
+          });
+        });
+        grid.querySelectorAll('[data-wu-solo-timer]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            startWarmupSoloTimer(btn.getAttribute('data-wu-solo-timer'));
+          });
+        });
+      }
 
       // ==================== 12. BOOTSTRAP ====================
       let appBooted = false;
